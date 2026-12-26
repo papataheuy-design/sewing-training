@@ -24,45 +24,42 @@
 <title>Sewing Training Studio</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070b1a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icon.svg"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#070b1a;color:#e8ecf8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:16px}
 .card{background:#121a33;border:1px solid #22305a;border-radius:18px;padding:18px;margin-bottom:14px}
-h1{margin:0;font-size:28px}.sub{color:#9aa7c7;margin-top:6px}
+h1{margin:0;font-size:28px}.sub{color:#9aa7c7;margin-top:6px}h2{margin:0 0 10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,textarea,select{width:100%;background:#070d22;color:#fff;border:1px solid #2a3a6a;border-radius:12px;padding:12px;font-size:15px}
-textarea{min-height:130px;resize:vertical}
+textarea{min-height:130px;resize:vertical}textarea.dm-reply{min-height:64px}
 button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
-.btn-blue{background:#2f7bff;color:#fff}.btn-green{background:#18c48a;color:#04271d}.btn-dark{background:#1d2947;color:#fff}
+.btn-blue{background:#2f7bff;color:#fff}.btn-green{background:#18c48a;color:#04271d}.btn-dark{background:#1d2947;color:#fff}.btn-ghost{background:#1d2947;color:#fff}.btn-amber{background:#f59e0b;color:#231603}
 .badge{padding:6px 12px;border-radius:999px;font-weight:700}.ok{background:#123a2a;color:#4ade80}.bad{background:#3a1220;color:#ff8fa3}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr 1fr}}
 .stat{background:#121a33;border:1px solid #22305a;border-radius:16px;padding:16px}.stat small{color:#9aa7c7}.stat b{font-size:32px;display:block;margin-top:6px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .tab{background:#1d2947;color:#fff;padding:14px;border-radius:14px;text-align:center}.tab.active{background:#2f7bff}
 .err{background:#2a0f1a;border:1px solid #ff4d6d;color:#ffb3c1;border-radius:12px;padding:12px;display:none;white-space:pre-wrap;word-break:break-word}
 .okmsg{background:#0f2a1d;border:1px solid #18c48a;color:#a7f3d0;border-radius:12px;padding:12px;display:none;white-space:pre-wrap}
 .list{margin-top:12px}.item{background:#0d1430;border:1px solid #22305a;border-radius:12px;padding:12px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
-.small{color:#9aa7c7;font-size:13px}
+.small{color:#9aa7c7;font-size:13px}.chip{background:#1d2947;border-radius:999px;padding:6px 10px;cursor:pointer;border:0;color:#fff}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#22305a;color:#cbd5ff}.pill.warn{background:#3a2a10;color:#ffd28a}.pill.ok2{background:#123a2a;color:#4ade80}
+.dm-conv{border:1px solid #22305a;border-radius:14px;padding:12px;margin-bottom:12px;background:#0d1430}
+.dm-msg{padding:8px 10px;border-radius:10px;margin:6px 0;background:#16204a;max-width:92%}
 #loader{position:fixed;inset:0;background:rgba(3,6,18,.78);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:9999}
-#loader.show{display:flex}.loadbox{background:#121a33;border:1px solid #2f7bff;border-radius:18px;padding:22px 26px;text-align:center;max-width:320px}
+#loader.show{display:flex}.loadbox{background:#121a33;border:1px solid #2f7bff;border-radius:18px;padding:22px 26px;text-align:center;max-width:340px}
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid #22305a;border-top-color:#2f7bff;margin:0 auto 12px;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}.bar{height:8px;background:#22305a;border-radius:999px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:40%;background:#2f7bff;border-radius:999px;animation:slide 1.1s ease-in-out infinite}@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
 .skeleton{height:16px;background:linear-gradient(90deg,#1d2947,#2a3a6a,#1d2947);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px;margin:8px 0}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-.btn-ghost{background:#1d2947;color:#fff}.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:#22305a;color:#cbd5ff}
-.pill.warn{background:#3a2a10;color:#ffd28a}.pill.ok2{background:#123a2a;color:#4ade80}
-.dm-conv{border:1px solid #22305a;border-radius:14px;padding:12px;margin-bottom:12px;background:#0d1430}
-.dm-msg{padding:8px 10px;border-radius:10px;margin:6px 0;background:#16204a;max-width:88%}
-.dm-msg.mine{background:#143a2a;margin-left:auto}.quick{margin-top:8px}
-textarea.dm-reply{min-height:64px}
 .installbar{display:none;gap:10px;align-items:center;background:#123a2a;border:1px solid #18c48a;border-radius:14px;padding:12px;margin-bottom:14px}
-.chip{background:#1d2947;border-radius:999px;padding:6px 10px;cursor:pointer;border:0;color:#fff}
+.modebox{display:flex;gap:8px;flex-wrap:wrap}.modebox button{flex:1}.modebox button.sel{outline:2px solid #18c48a;background:#123a2a}
+.kpi{background:#0d1430;border:1px solid #22305a;border-radius:12px;padding:12px}.kpi b{font-size:22px}
 </style></head>
 <body><div id="loader"><div class="loadbox"><div class="spinner"></div><b id="loadText">Memuat...</b><div class="small" id="loadSub">Mohon tunggu sebentar</div><div class="bar"><i></i></div></div></div>
 <div class="wrap">
-<div id="installBar" class="installbar"><span style="flex:1">📱 Install aplikasi ini ke HP supaya bisa dibuka seperti aplikasi, tanpa buka browser.</span><button class="btn-green" id="installBtn">Install Aplikasi</button><button class="btn-ghost" onclick="document.getElementById('installBar').style.display='none'">Nanti</button></div>
+<div id="installBar" class="installbar"><span style="flex:1">📱 Install aplikasi ini ke HP supaya dibuka seperti aplikasi.</span><button class="btn-green" id="installBtn">Install Aplikasi</button><button class="btn-ghost" onclick="document.getElementById('installBar').style.display='none'">Nanti</button></div>
 
 <div class="card">
 <div class="row" style="justify-content:space-between"><div><h1>Sewing Training Studio</h1><div class="sub">Tahap 1: Facebook Page Posting, Komen &amp; DM Inbox (Sinkron Sheet)</div></div>
@@ -74,10 +71,19 @@ textarea.dm-reply{min-height:64px}
 <div id="errBox" class="err"></div><div id="okBox" class="okmsg"></div>
 </div>
 
+<!-- MODE SEMI-OTOMATIS -->
+<div class="card"><h2>🤖 Mode Otomatisasi</h2>
+<p class="small"><b>MANUAL</b> = semua kamu yang pencet. &nbsp;<b>SEMI</b> = robot siapkan draf balasan, kamu setujui dulu (aman, disarankan). &nbsp;<b>AUTO</b> = robot langsung balas template aman.</p>
+<div class="modebox"><button id="modeMANUAL" class="btn-ghost" onclick="setMode('MANUAL')">🖐️ MANUAL</button><button id="modeSEMI" class="btn-ghost" onclick="setMode('SEMI')">🤖 SEMI (Draf + Setujui)</button><button id="modeAUTO" class="btn-ghost" onclick="setMode('AUTO')">⚡ AUTO (Langsung Balas)</button></div>
+<br><div class="row"><button class="btn-amber" onclick="jalankanOtomatisasi()">▶️ Jalankan Otomatisasi Sekarang (tarik data + kirim jadwal + siapkan draf)</button><span class="small" id="modeInfo">Mode: -</span></div>
+<p class="small">Di SEMI, tidak ada balasan yang terkirim tanpa persetujuanmu. Semua draf ada di tab Antrean Balasan.</p></div>
+
 <div class="grid">
 <div class="stat"><small>Total Post FB</small><b id="totalPosts">0</b></div>
 <div class="stat"><small>Komen Belum Dibalas</small><b id="komenBelum">0</b></div>
 <div class="stat"><small>DM Belum Dibalas</small><b id="dmBelum">0</b></div>
+<div class="stat"><small>Lead Baru (7 hari)</small><b id="leadBaru">0</b></div>
+<div class="stat"><small>Antrean Menunggu Persetujuan</small><b id="antreanCount">0</b></div>
 <div class="stat"><small>Platform Aktif</small><b style="font-size:20px;color:#7fb3ff">FB Page + DM</b></div>
 </div>
 
@@ -86,6 +92,8 @@ textarea.dm-reply{min-height:64px}
 <button class="tab" id="tab2" onclick="showTab(2)">2. Komen (<span id="komenCount">0</span>)</button>
 <button class="tab" id="tab3" onclick="showTab(3)">3. DM Inbox (<span id="dmCount">0</span>)</button>
 <button class="tab" id="tab4" onclick="showTab(4)">4. Riwayat Post</button>
+<button class="tab" id="tab5" onclick="showTab(5)">5. 📊 Analisa &amp; Promosi</button>
+<button class="tab" id="tab6" onclick="showTab(6)">6. ✅ Antrean Balasan (<span id="antreanTabCount">0</span>)</button>
 </div>
 
 <div id="panel1" class="card">
@@ -98,144 +106,89 @@ textarea.dm-reply{min-height:64px}
 <div class="row" style="margin-top:10px"><div style="flex:1"><p>Jenis Media</p>
 <select id="mediaType"><option value="image">Foto (URL Publik)</option><option value="video">Video (URL Publik)</option><option value="text">Teks saja</option></select></div>
 <div style="flex:2"><p>URL Foto / Video (Opsional)</p><input id="mediaUrl" placeholder="https://... (kosongkan jika teks saja)"></div></div>
-<div class="row" style="margin-top:14px"><div style="flex:1"><p>Jadwalkan Post (Opsional)</p><input type="datetime-local" id="jadwalPost"></div>
+<div class="row" style="margin-top:14px"><div style="flex:1"><p>Jadwalkan Post — tersimpan di SERVER (HP boleh mati)</p><input type="datetime-local" id="jadwalPost"></div>
 <div style="flex:1"><p>Ulangi?</p><select id="jadwalUlang"><option value="">Sekali saja</option><option value="daily">Setiap hari, jam yang sama</option><option value="weekly">Setiap minggu, jam yang sama</option></select></div></div>
-<p class="small">Jadwal disimpan di HP ini. Biarkan aplikasi / tab ini terbuka saat jam jadwal tiba, postingan akan terkirim otomatis. Cocok untuk promo pagi / pengumuman batch.</p>
-<br><div class="row"><button class="btn-green" onclick="postingFB()">Publikasikan ke Facebook</button><button class="btn-blue" onclick="jadwalkanPost()">⏰ Jadwalkan Post Ini</button></div>
+<br><div class="row"><button class="btn-green" onclick="postingFB()">Publikasikan ke Facebook</button><button class="btn-blue" onclick="jadwalkanPostServer()">⏰ Jadwalkan Post Ini (Server)</button></div>
 <div id="jadwalList" class="list"></div>
 </div>
 
 <div id="panel2" class="card" style="display:none"><h2>Komentar</h2>
 <div class="row"><input id="komenSearch" placeholder="🔍 Cari nama / komentar..." oninput="renderKomen()" style="flex:2"><select id="komenFilter" onchange="renderKomen()" style="flex:1"><option value="">Semua</option><option value="BELUM DIBALAS">Belum dibalas</option><option value="DIBALAS">Sudah dibalas</option></select></div>
 <br><button class="btn-blue" onclick="muatKomen()">Muat Ulang Komen</button><div id="komenList" class="list"></div></div>
+
 <div id="panel3" class="card" style="display:none"><h2>DM Inbox</h2>
 <div class="row"><input id="dmSearch" placeholder="🔍 Cari nama / isi pesan..." oninput="renderInbox()" style="flex:2"><select id="dmFilter" onchange="renderInbox()" style="flex:1"><option value="">Semua DM</option><option value="BELUM DIBALAS">Belum dibalas saja</option><option value="DIBALAS">Sudah dibalas</option></select></div>
 <br><div class="row"><button class="btn-blue" onclick="muatInbox()">Muat Ulang DM</button><button class="btn-ghost" onclick="balasSemuaBelum()">Balas cepat: Tanya jadwal? (semua belum dibalas)</button></div>
-<p class="small">DM dikelompokkan per percakapan. Semua pesan, jam, status & balasan sebelumnya ditampilkan lengkap.</p>
+<p class="small">DM dikelompokkan per percakapan. Semua pesan, jam, status &amp; balasan sebelumnya ditampilkan lengkap.</p>
 <div id="inboxList" class="list"></div></div>
+
 <div id="panel4" class="card" style="display:none"><h2>Riwayat Post</h2><div id="postList" class="list"></div></div>
+
+<div id="panel5" class="card" style="display:none"><h2>📊 Analisa &amp; Optimasi Promosi</h2>
+<p class="small">Dihitung otomatis dari Sheet (POSTING + KOMEN + INBOX + LEADS). Dipakai untuk memutuskan: topik apa yang diposting, jam berapa, dan promosi apa yang jalan.</p>
+<div class="row"><button class="btn-blue" onclick="muatAnalisa()">🔄 Hitung Ulang Analisa</button>
+<select id="analisaMode" onchange="renderAnalisa()" style="flex:1"><option value="auto">Mode: Otomatis (saran robot)</option><option value="manual">Mode: Manual (aku yang pilih promosi)</option></select></div>
+<div id="analisaBox" class="list"></div>
+<div id="analisaManual" style="display:none;margin-top:12px"><p><b>Pilih promosi manual:</b></p>
+<div class="row"><button class="chip" onclick="pakaiSaranManual('HARGA')">Fokus ke Harga</button><button class="chip" onclick="pakaiSaranManual('JADWAL')">Fokus ke Jadwal</button><button class="chip" onclick="pakaiSaranManual('DAFTAR')">Fokus ke Pendaftaran</button><button class="chip" onclick="pakaiSaranManual('HASIL')">Fokus ke Hasil Karya</button></div>
+<p class="small">Mode manual tidak menghapus saran otomatis — saran robot tetap tampil sebagai pembanding di atas.</p></div>
+</div>
+
+<div id="panel6" class="card" style="display:none"><h2>✅ Antrean Balasan (Semi-Otomatis)</h2>
+<p class="small">Di mode SEMI, robot hanya menyiapkan draf. Tidak ada yang terkirim sebelum kamu tap <b>Setujui &amp; Kirim</b>. Kamu bisa edit dulu isi balasannya.</p>
+<button class="btn-blue" onclick="muatAntrean()">Muat Ulang Antrean</button><div id="antreanList" class="list"></div></div>
 
 </div>
 <script>
 let GAS = localStorage.getItem('gas_url') || '';
 document.getElementById('gasUrl').value = GAS;
-// ===== LOADING / SCRAPE INDICATOR (global, tidak ubah fungsi lama) =====
-let _loadingCount=0,_loadingLabel='Memuat...',_loadingStart=0,_loadingTimer=null;
-function setLoading(on,label){
-  const l=document.getElementById('loader'),t=document.getElementById('loadText'),s=document.getElementById('loadSub'),b=document.getElementById('scrapeBadge');
-  if(on){ _loadingCount++; _loadingLabel=label||'Memuat...'; if(_loadingCount===1){_loadingStart=Date.now(); if(t)t.textContent=_loadingLabel; if(l)l.classList.add('show'); if(b){b.style.display='inline-block';b.textContent='⏳ '+_loadingLabel;} _loadingTimer=setInterval(()=>{ if(s) s.textContent='Berjalan '+Math.floor((Date.now()-_loadingStart)/1000)+' detik...'; },500);} }
-  else{ _loadingCount=Math.max(0,_loadingCount-1); if(_loadingCount===0){ if(l)l.classList.remove('show'); if(b)b.style.display='none'; clearInterval(_loadingTimer);} }
-}
-function withLoading(label,fn){ setLoading(true,label); return Promise.resolve().then(fn).finally(()=>setLoading(false)); }
+let _loadingCount=0,_loadingStart=0,_loadingTimer=null;
+function setLoading(on,label){ const l=document.getElementById('loader'),t=document.getElementById('loadText'),s=document.getElementById('loadSub'),b=document.getElementById('scrapeBadge'); if(on){ _loadingCount++; if(_loadingCount===1){_loadingStart=Date.now(); if(t)t.textContent=label||'Memuat...'; if(l)l.classList.add('show'); if(b){b.style.display='inline-block';b.textContent='⏳ '+(label||'Memuat...');} _loadingTimer=setInterval(()=>{ if(s) s.textContent='Berjalan '+Math.floor((Date.now()-_loadingStart)/1000)+' detik...'; },500);} } else { _loadingCount=Math.max(0,_loadingCount-1); if(_loadingCount===0){ if(l)l.classList.remove('show'); if(b)b.style.display='none'; clearInterval(_loadingTimer);} } }
+function showErr(m){const e=document.getElementById('errBox');e.style.display='block';e.textContent='❌ '+m;}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+function showOk(m){const e=document.getElementById('okBox');e.style.display='block';e.textContent='✅ '+m;setTimeout(()=>e.style.display='none',4000);}
+function setBadge(ok){const b=document.getElementById('statusBadge');b.textContent=ok?'Terhubung':'Koneksi Gagal';b.className='badge '+(ok?'ok':'bad');}
 function showSkeleton(el){ if(el) el.innerHTML='<div class="skeleton"></div><div class="skeleton" style="width:80%"></div><div class="skeleton" style="width:60%"></div><div class="small">⏳ Menarik data dari Facebook...</div>'; }
-// ===== PWA INSTALL =====
 let _deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); _deferredPrompt=e; document.getElementById('installBar').style.display='flex'; const b2=document.getElementById('installBtn2'); if(b2)b2.style.display='inline-block'; });
 async function doInstall(){ if(_deferredPrompt){ _deferredPrompt.prompt(); const r=await _deferredPrompt.userChoice; if(r.outcome==='accepted') document.getElementById('installBar').style.display='none'; _deferredPrompt=null; } else { showOk('Di HP: menu ⋮ browser > "Tambahkan ke Layar Utama" / "Install aplikasi".'); } }
 document.addEventListener('DOMContentLoaded',()=>{ const b=document.getElementById('installBtn'); if(b)b.onclick=doInstall; const b2=document.getElementById('installBtn2'); if(b2)b2.onclick=doInstall; });
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
-// ===== BALASAN CEPAT BISNIS =====
 const BALAS_CEPAT={jadwal:'Halo Kak 👋 Terima kasih sudah DM Sewing Training. Jadwal batch terbaru bisa Kakak cek, kuotanya terbatas ya. Mau Kakak saya bantu daftarkan untuk batch mana?',harga:'Halo Kak 👋 Terima kasih sudah menghubungi Sewing Training. Untuk info biaya & jadwal kelas, boleh Kakak tulis mau kelas pemula / lanjutan? Nanti saya kirim detail lengkapnya.',daftar:'Halo Kak 👋 Siap, saya bantu daftarkan. Boleh Kakak kirim nama lengkap + nomor WA + mau kelas pemula / lanjutan? Setelah itu saya kirim cara pembayarannya.'};
-function showErr(m){const e=document.getElementById('errBox');e.style.display='block';e.textContent='❌ '+m;}
-function hideErr(){document.getElementById('errBox').style.display='none';}
-function showOk(m){const e=document.getElementById('okBox');e.style.display='block';e.textContent='✅ '+m;setTimeout(()=>e.style.display='none',4000);}
-function setBadge(ok){const b=document.getElementById('statusBadge');b.textContent=ok?'Terhubung':'Koneksi Gagal';b.className='badge '+(ok?'ok':'bad');}
-
-// *** PERBAIKAN UTAMA: jangan pernah baca .totalPosts dari undefined ***
-// Semua respon dinormalisasi dulu: ambil dari data / data.data / fallback 0.
-function normalizeDashboard(res){
-  const d = (res && res.data && typeof res.data==='object') ? res.data : res;
-  if(!d || typeof d!=='object') return null;
-  return {
-    totalPosts: Number(d.totalPosts ?? d.total_post ?? 0),
-    komenBelum: Number(d.unrepliedComments ?? d.komenBelum ?? 0),
-    dmBelum: Number(d.unrepliedInbox ?? d.dmBelum ?? 0),
-    comments: Array.isArray(d.comments)?d.comments:[],
-    inbox: Array.isArray(d.inbox)?d.inbox:[],
-    posts: Array.isArray(d.posts)?d.posts:[],
-    error: d.error || d.message
-  };
-}
-function renderDashboard(res){
-  const n = normalizeDashboard(res);
-  if(!n){ showErr('Balasan server tidak dikenali. Cek URL Apps Script & Deploy ulang (New deployment).'); setBadge(false); return; }
-  if(res && res.ok===false){ showErr(n.error||'Gagal sinkron.'); setBadge(false); return; }
-  hideErr(); setBadge(true);
-  document.getElementById('totalPosts').textContent=n.totalPosts;
-  document.getElementById('komenBelum').textContent=n.komenBelum;
-  document.getElementById('dmBelum').textContent=n.dmBelum;
-  document.getElementById('komenCount').textContent=n.comments.length;
-  document.getElementById('dmCount').textContent=n.inbox.length;
-  document.getElementById('postList').innerHTML = n.posts.map(p=>'<div class="item"><b>'+(p.Caption||p.caption||'(tanpa caption)')+'</b><div class="small">'+(p.Status||'')+' • '+(p['Post ID / Link']||'')+'</div></div>').join('') || '<div class="small">Belum ada postingan.</div>';
-  window._komen=n.comments; window._inbox=n.inbox; renderKomen(); renderInbox();
-}
-function renderKomen(){
-  const q=(document.getElementById('komenSearch')?.value||'').toLowerCase(); const f=document.getElementById('komenFilter')?.value||'';
-  const list=(window._komen||[]).filter(c=>{ const txt=((c['Sender Name']||'')+' '+(c['Comment Text']||'')).toLowerCase(); return (!q||txt.includes(q)) && (!f||String(c.Status)===f); });
-  document.getElementById('komenList').innerHTML=list.map(c=>{ const id=c['Comment ID']||''; return '<div class="item"><b>'+(c['Sender Name']||c.sender||'User')+'</b> <span class="pill '+(String(c.Status)==='DIBALAS'?'ok2':'warn')+'">'+(c.Status||'')+'</span><div style="margin:6px 0">'+(c['Comment Text']||c.text||'')+'</div><div class="small">📅 '+(c.Timestamp||c.timestamp||'-')+' • Post: '+(c['Post ID']||'-')+' • Komen ID: '+id+'</div>'+(c['Reply Text']?'<div class="small">💬 Balasan terakhir: '+c['Reply Text']+'</div>':'')+'<div class="row quick"><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'jadwal\')">Jadwal</button><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'harga\')">Harga</button><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'daftar\')">Daftar</button></div><textarea class="dm-reply" placeholder="Balas komentar..." id="r-'+id+'"></textarea><br><button class="btn-green" onclick="balasKomen(\''+id+'\')">Balas</button></div>'; }).join('')||'<div class="small">Belum ada komentar.</div>';
-}
+const SARAN_PROMOSI={HARGA:'Buat 1 postingan transparan soal biaya + apa saja yang didapat, lalu pin di Page. Banyak yang tanya harga.',JADWAL:'Posting jadwal batch + hitung mundur kuota di jam ramai. Banyak yang tanya jadwal.',DAFTAR:'Permudah daftar: 1 postingan cara daftar 3 langkah + ajak DM. Banyak yang mau daftar.',HASIL:'Posting hasil karya peserta + testimoni. Ini yang paling bikin orang percaya & daftar.',UMUM:'Posting 3x seminggu: 1 promo, 1 hasil karya, 1 jadwal. Lalu lihat topik yang paling banyak ditanya minggu depan.'};
+function normalizeDashboard(res){ const d=(res&&res.data&&typeof res.data==='object')?res.data:res; if(!d||typeof d!=='object') return null; return { totalPosts:Number(d.totalPosts??0), komenBelum:Number(d.unrepliedComments??0), dmBelum:Number(d.unrepliedInbox??0), comments:Array.isArray(d.comments)?d.comments:[], inbox:Array.isArray(d.inbox)?d.inbox:[], posts:Array.isArray(d.posts)?d.posts:[], error:d.error||d.message }; }
+function renderDashboard(res){ const n=normalizeDashboard(res); if(!n){ showErr('Balasan server tidak dikenali. Cek URL Apps Script & Deploy ulang (New deployment).'); setBadge(false); return; } if(res&&res.ok===false){ showErr(n.error||'Gagal sinkron.'); setBadge(false); return; } hideErr(); setBadge(true); document.getElementById('totalPosts').textContent=n.totalPosts; document.getElementById('komenBelum').textContent=n.komenBelum; document.getElementById('dmBelum').textContent=n.dmBelum; document.getElementById('komenCount').textContent=n.comments.length; document.getElementById('dmCount').textContent=n.inbox.length; document.getElementById('postList').innerHTML=n.posts.map(p=>'<div class="item"><b>'+(p.Caption||p.caption||'(tanpa caption)')+'</b><div class="small">'+(p.Status||'')+' • '+(p['Post ID / Link']||'')+'</div></div>').join('')||'<div class="small">Belum ada postingan.</div>'; window._komen=n.comments; window._inbox=n.inbox; renderKomen(); renderInbox(); }
+function fmtWaktu(v){ try{ const d=new Date(v); if(isNaN(d)) return v||'-'; return d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return v||'-';} }
+function renderKomen(){ const q=(document.getElementById('komenSearch')?.value||'').toLowerCase(); const f=document.getElementById('komenFilter')?.value||''; const list=(window._komen||[]).filter(c=>{ const txt=((c['Sender Name']||'')+' '+(c['Comment Text']||'')).toLowerCase(); return (!q||txt.includes(q)) && (!f||String(c.Status)===f); }); document.getElementById('komenList').innerHTML=list.map(c=>{ const id=c['Comment ID']||''; return '<div class="item"><b>'+(c['Sender Name']||'User')+'</b> <span class="pill '+(String(c.Status)==='DIBALAS'?'ok2':'warn')+'">'+(c.Status||'')+'</span><div style="margin:6px 0">'+(c['Comment Text']||'')+'</div><div class="small">📅 '+(c.Timestamp||'-')+' • Post: '+(c['Post ID']||'-')+' • Komen ID: '+id+'</div>'+(c['Reply Text']?'<div class="small">💬 Balasan terakhir: '+c['Reply Text']+'</div>':'')+'<div class="row"><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'jadwal\')">Jadwal</button><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'harga\')">Harga</button><button class="chip" onclick="isiBalasKomen(\''+id+'\',\'daftar\')">Daftar</button></div><textarea class="dm-reply" placeholder="Balas komentar..." id="r-'+id+'"></textarea><br><button class="btn-green" onclick="balasKomen(\''+id+'\')">Balas</button></div>'; }).join('')||'<div class="small">Belum ada komentar.</div>'; }
 function isiBalasKomen(id,k){ const el=document.getElementById('r-'+id); if(el) el.value=BALAS_CEPAT[k]||''; }
 function isiBalasDM(key,convId){ const el=document.getElementById('dm-'+convId); if(el) el.value=BALAS_CEPAT[key]||''; }
-function fmtWaktu(v){ try{ const d=new Date(v); if(isNaN(d)) return v||'-'; return d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return v||'-';} }
-function renderInbox(){
-  const q=(document.getElementById('dmSearch')?.value||'').toLowerCase(); const f=document.getElementById('dmFilter')?.value||'';
-  const groups={}; const order=[];
-  (window._inbox||[]).forEach(m=>{ const cid=m['Conversation ID']||m['Sender Name']||'tanpa-id'; if(!groups[cid]){groups[cid]=[];order.push(cid);} groups[cid].push(m); });
-  const html=order.map(cid=>{ let msgs=groups[cid]; if(f) msgs=msgs.filter(m=>String(m.Status)===f); if(!msgs.length) return ''; const first=msgs[0]; const nama=first['Sender Name']||'User'; const txtAll=msgs.map(m=>m['Message Text']||'').join(' ').toLowerCase(); if(q && !(nama.toLowerCase().includes(q)||txtAll.includes(q))) return '';
-    const belum=msgs.filter(m=>String(m.Status)==='BELUM DIBALAS').length;
-    const pesanHtml=msgs.map(m=>'<div class="dm-msg"><div>'+(m['Message Text']||'[Lampiran/Media]')+'</div><div class="small">'+fmtWaktu(m.Timestamp||m.timestamp)+ ' • ID: '+(m['Message ID']||'-')+'</div></div>').join('');
-    const terakhir=msgs[msgs.length-1]; const balasTerakhir=msgs.slice().reverse().find(m=>m['Reply Text']);
-    const rid=terakhir['Sender ID']||terakhir['Recipient ID']||terakhir['PSID']||terakhir['Sender PSID']||cid;
-    return '<div class="dm-conv"><div class="row" style="justify-content:space-between"><b>👤 '+nama+'</b><span class="pill '+(belum?'warn':'ok2')+'">'+(belum?belum+' belum dibalas':'Sudah dibalas')+'</span></div><div class="small">Conversation ID: '+cid+' • Total pesan: '+msgs.length+' • Terakhir: '+fmtWaktu(terakhir.Timestamp||terakhir.timestamp)+'</div>'+pesanHtml+(balasTerakhir?'<div class="small">💬 Balasan terakhir: '+balasTerakhir['Reply Text']+'</div>':'')+'<div class="row quick"><button class="chip" onclick="isiBalasDM(\'jadwal\',\''+cid+'\')">Jadwal</button><button class="chip" onclick="isiBalasDM(\'harga\',\''+cid+'\')">Harga</button><button class="chip" onclick="isiBalasDM(\'daftar\',\''+cid+'\')">Daftar</button></div><textarea class="dm-reply" id="dm-'+cid+'" placeholder="Balas DM untuk '+nama+'..."></textarea><br><button class="btn-green" onclick="balasDM(\''+cid+'\',\''+rid+'\')">Kirim Balasan DM</button></div>'; }).join('');
-  document.getElementById('inboxList').innerHTML=html||'<div class="small">Belum ada DM.</div>';
-}
-async function balasDM(convId,recipientId){ const el=document.getElementById('dm-'+convId); const teks=el&&el.value.trim(); if(!teks) return showErr('Isi balasan DM dulu.'); try{ const res=await callBackend('send_dm',{recipientId,replyText:teks,conversationId:convId}); if(res.ok){ showOk('Balasan DM terkirim.'); el.value=''; simpanSinkron(); } else showErr(res.error||'Gagal balas DM. Catatan: balasan DM butuh Sender PSID. Kalau gagal, cek tab INBOX di Sheet.'); }catch(e){ showErr(e.message); } }
+function renderInbox(){ const q=(document.getElementById('dmSearch')?.value||'').toLowerCase(); const f=document.getElementById('dmFilter')?.value||''; const groups={}; const order=[]; (window._inbox||[]).forEach(m=>{ const cid=m['Conversation ID']||m['Sender Name']||'tanpa-id'; if(!groups[cid]){groups[cid]=[];order.push(cid);} groups[cid].push(m); }); const html=order.map(cid=>{ let msgs=groups[cid]; if(f) msgs=msgs.filter(m=>String(m.Status)===f); if(!msgs.length) return ''; const first=msgs[0]; const nama=first['Sender Name']||'User'; const txtAll=msgs.map(m=>m['Message Text']||'').join(' ').toLowerCase(); if(q && !(nama.toLowerCase().includes(q)||txtAll.includes(q))) return ''; const belum=msgs.filter(m=>String(m.Status)==='BELUM DIBALAS').length; const pesanHtml=msgs.map(m=>'<div class="dm-msg"><div>'+(m['Message Text']||'[Lampiran/Media]')+'</div><div class="small">'+fmtWaktu(m.Timestamp)+' • ID: '+(m['Message ID']||'-')+'</div></div>').join(''); const terakhir=msgs[msgs.length-1]; const balasTerakhir=msgs.slice().reverse().find(m=>m['Reply Text']); const rid=terakhir['Sender ID']||terakhir['Recipient ID']||terakhir['PSID']||cid; return '<div class="dm-conv"><div class="row" style="justify-content:space-between"><b>👤 '+nama+'</b><span class="pill '+(belum?'warn':'ok2')+'">'+(belum?belum+' belum dibalas':'Sudah dibalas')+'</span></div><div class="small">Conversation ID: '+cid+' • Total pesan: '+msgs.length+' • Terakhir: '+fmtWaktu(terakhir.Timestamp)+'</div>'+pesanHtml+(balasTerakhir?'<div class="small">💬 Balasan terakhir: '+balasTerakhir['Reply Text']+'</div>':'')+'<div class="row"><button class="chip" onclick="isiBalasDM(\'jadwal\',\''+cid+'\')">Jadwal</button><button class="chip" onclick="isiBalasDM(\'harga\',\''+cid+'\')">Harga</button><button class="chip" onclick="isiBalasDM(\'daftar\',\''+cid+'\')">Daftar</button></div><textarea class="dm-reply" id="dm-'+cid+'" placeholder="Balas DM untuk '+nama+'..."></textarea><br><button class="btn-green" onclick="balasDM(\''+cid+'\',\''+rid+'\')">Kirim Balasan DM</button></div>'; }).join(''); document.getElementById('inboxList').innerHTML=html||'<div class="small">Belum ada DM.</div>'; }
+async function balasDM(convId,recipientId){ const el=document.getElementById('dm-'+convId); const teks=el&&el.value.trim(); if(!teks) return showErr('Isi balasan DM dulu.'); try{ const res=await callBackend('send_dm',{recipientId,replyText:teks,conversationId:convId}); if(res.ok){ showOk('Balasan DM terkirim.'); el.value=''; simpanSinkron(); } else showErr(res.error||'Gagal balas DM.'); }catch(e){ showErr(e.message); } }
 async function balasSemuaBelum(){ const list=(window._inbox||[]).filter(m=>String(m.Status)==='BELUM DIBALAS'); if(!list.length) return showOk('Tidak ada DM belum dibalas.'); if(!confirm('Kirim balasan "Tanya jadwal?" ke '+list.length+' DM belum dibalas?')) return; for(const m of list){ const cid=m['Conversation ID']||''; const rid=m['Sender ID']||m['Recipient ID']||m['PSID']||cid; await callBackend('send_dm',{recipientId:rid,replyText:BALAS_CEPAT.jadwal,conversationId:cid}); } showOk('Balasan cepat terkirim ke '+list.length+' DM.'); simpanSinkron(); }
-// Panggil backend: selalu POST JSON {action}, dan fallback GET ?action=... kalau POST diblokir redirect
-async function callBackend(action, extra){
-  const label = {get_dashboard:'Menarik dashboard...',get_comments:'Menarik komentar...',get_inbox:'Menarik DM Inbox...',post_fb:'Mengirim postingan...',reply_comment:'Mengirim balasan komen...',send_dm:'Mengirim balasan DM...',setup_sheet:'Menyiapkan Sheet...'}[action]||'Memproses...';
-  setLoading(true,label);
-  try{ return await _callBackendRaw(action,extra); } finally{ setLoading(false); }
-}
-async function _callBackendRaw(action, extra){
-  const url = document.getElementById('gasUrl').value.trim();
-  if(!url) throw new Error('URL Apps Script belum diisi.');
-  const body = Object.assign({action}, extra||{});
-  let r = await fetch(url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
-  let t = await r.text();
-  try{ return JSON.parse(t); }catch(e){ return {ok:false, error:'Balasan bukan JSON: '+t.slice(0,200)}; }
-}
-async function simpanSinkron(){ showSkeleton(document.getElementById('postList'));
-  try{ hideErr(); GAS=document.getElementById('gasUrl').value.trim(); localStorage.setItem('gas_url',GAS);
-    const res = await callBackend('get_dashboard'); renderDashboard(res);
-    if(res && res.ok!==false) showOk('Sinkron berhasil.');
-  }catch(e){ setBadge(false); showErr(e.message); }
-}
+async function callBackend(action, extra){ const label={get_dashboard:'Menarik dashboard...',get_analytics:'Menghitung analisa...',get_comments:'Menarik komentar...',get_inbox:'Menarik DM Inbox...',get_queue:'Memuat antrean...',post_fb:'Mengirim postingan...',reply_comment:'Mengirim balasan komen...',send_dm:'Mengirim balasan DM...',setup_sheet:'Menyiapkan Sheet...',run_auto_jobs:'Menjalankan otomatisasi...'}[action]||'Memproses...'; setLoading(true,label); try{ const url=document.getElementById('gasUrl').value.trim(); if(!url) throw new Error('URL Apps Script belum diisi.'); const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},extra||{}))}); const t=await r.text(); try{ return JSON.parse(t); }catch(e){ return {ok:false,error:'Balasan bukan JSON: '+t.slice(0,200)}; } } finally{ setLoading(false); } }
+async function simpanSinkron(){ try{ hideErr(); GAS=document.getElementById('gasUrl').value.trim(); localStorage.setItem('gas_url',GAS); showSkeleton(document.getElementById('postList')); const res=await callBackend('get_dashboard'); renderDashboard(res); if(res&&res.ok!==false) showOk('Sinkron berhasil.'); muatAnalisa(); muatAntrean(); muatJadwalServer(); muatMode(); }catch(e){ setBadge(false); showErr(e.message); } }
 async function setupSheet(){ try{ const res=await callBackend('setup_sheet'); if(res.ok) showOk(res.message||'Setup berhasil'); else showErr(res.error||'Setup gagal'); }catch(e){ showErr(e.message);} }
-async function muatKomen(){ showSkeleton(document.getElementById('komenList')); try{ const res=await callBackend('get_comments'); if(res.ok){window._komen=res.items||[];renderKomen();document.getElementById('komenCount').textContent=window._komen.length; if(res.warnings&&res.warnings.length) showErr('Komen dari Sheet: '+window._komen.length+'. Peringatan izin/token:\n'+res.warnings.join('\n')+'\n\nSolusi: buat token baru dengan izin pages_read_user_content + pages_read_engagement.'); else if(window._komen.length===0) showErr('Tidak ada komentar baru dari Facebook. Cek: (1) apakah postinganmu memang ada komentarnya, (2) token sudah punya izin pages_read_user_content.');} else showErr(res.error||'Gagal memuat komen'); }catch(e){ showErr(e.message);} }
+async function muatKomen(){ showSkeleton(document.getElementById('komenList')); try{ const res=await callBackend('get_comments'); if(res.ok){window._komen=res.items||[];renderKomen();document.getElementById('komenCount').textContent=window._komen.length; if(res.warnings&&res.warnings.length) showErr('Peringatan izin/token:\n'+res.warnings.join('\n'));} else showErr(res.error||'Gagal memuat komen'); }catch(e){ showErr(e.message);} }
 async function muatInbox(){ showSkeleton(document.getElementById('inboxList')); try{ const res=await callBackend('get_inbox'); if(res.ok){window._inbox=res.items||[];renderInbox();document.getElementById('dmCount').textContent=window._inbox.length;} else showErr(res.error||'Gagal memuat DM'); }catch(e){ showErr(e.message);} }
 async function balasKomen(id){ const inp=document.getElementById('r-'+id); if(!inp||!inp.value.trim()) return showErr('Isi balasan dulu.'); try{ const res=await callBackend('reply_comment',{commentId:id,replyText:inp.value}); if(res.ok){showOk('Balasan terkirim.');simpanSinkron();} else showErr(res.error||'Gagal balas'); }catch(e){ showErr(e.message);} }
-async function postingFB(){
-  const caption=document.getElementById('caption').value.trim();
-  const mediaUrl=document.getElementById('mediaUrl').value.trim();
-  const mediaType=document.getElementById('mediaType').value;
-  if(!caption && !mediaUrl) return showErr('Caption atau media wajib diisi.');
-  try{ const res=await callBackend('post_fb',{caption,mediaUrl,mediaType}); if(res.ok||res.success){showOk('Postingan terkirim! ID: '+(res.postId||'')); simpanSinkron();} else showErr(res.error||'Gagal posting'); }catch(e){ showErr(e.message); }
-}
-function isiTemplate(k){
-  const t={promo:'🧵 KELAS MENJAHIT - SEWING TRAINING\n\nDari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!',
-  jadwal:'📅 JADWAL BATCH BARU - SEWING TRAINING\n\nBatch baru segera dibuka! Kuota terbatas.\n\nTanya jadwal & daftar lewat DM ya!',
-  hasil:'✨ HASIL KARYA PRAKTIK PESERTA SEWING TRAINING MINGGU INI!\n\nDari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!'};
-  document.getElementById('caption').value=t[k]||'';
-}
-// ===== JADWAL POST (frontend saja, backend tidak diubah) =====
-function getJadwal(){ try{ return JSON.parse(localStorage.getItem('jadwal_posts')||'[]'); }catch(e){ return []; } }
-function setJadwal(a){ localStorage.setItem('jadwal_posts',JSON.stringify(a)); renderJadwal(); }
-function jadwalkanPost(){ const caption=document.getElementById('caption').value.trim(); const mediaUrl=document.getElementById('mediaUrl').value.trim(); const mediaType=document.getElementById('mediaType').value; const waktu=document.getElementById('jadwalPost').value; const ulang=document.getElementById('jadwalUlang').value; if(!caption && !mediaUrl) return showErr('Caption atau media wajib diisi untuk dijadwalkan.'); if(!waktu) return showErr('Pilih tanggal & jam jadwal dulu.'); const t=new Date(waktu).getTime(); if(t<=Date.now()) return showErr('Jadwal harus di masa depan.'); const a=getJadwal(); a.push({id:Date.now(),caption,mediaUrl,mediaType,waktu:t,ulang,status:'MENUNGGU'}); setJadwal(a); showOk('Post dijadwalkan: '+new Date(t).toLocaleString('id-ID')); }
-function hapusJadwal(id){ setJadwal(getJadwal().filter(j=>j.id!==id)); }
-function renderJadwal(){ const el=document.getElementById('jadwalList'); if(!el) return; const a=getJadwal(); el.innerHTML='<h3>⏰ Post Terjadwal ('+a.length+')</h3>'+(a.map(j=>'<div class="item"><b>'+(j.caption||'').slice(0,80)+'</b><div class="small">🕐 '+new Date(j.waktu).toLocaleString('id-ID')+' • '+(j.ulang==='daily'?'Ulangi harian':j.ulang==='weekly'?'Ulangi mingguan':'Sekali')+' • Status: '+j.status+'</div><button class="btn-ghost" onclick="hapusJadwal('+j.id+')">Batalkan</button></div>').join('')||'<div class="small">Belum ada post terjadwal.</div>'); }
-setInterval(async ()=>{ const a=getJadwal(); let berubah=false; for(const j of a){ if(j.status==='MENUNGGU' && Date.now()>=j.waktu){ j.status='MENGIRIM'; setJadwal(a); try{ const res=await callBackend('post_fb',{caption:j.caption,mediaUrl:j.mediaUrl,mediaType:j.mediaType}); j.status=(res.ok||res.success)?'TERKIRIM':'GAGAL: '+(res.error||''); if(j.ulang==='daily') { j.waktu+=86400000; j.status='MENUNGGU'; } if(j.ulang==='weekly'){ j.waktu+=7*86400000; j.status='MENUNGGU'; } }catch(e){ j.status='GAGAL: '+e.message; } berubah=true; } } if(berubah) setJadwal(a); },30000);
-document.addEventListener('DOMContentLoaded',renderJadwal);
-function showTab(n){ [1,2,3,4].forEach(i=>{document.getElementById('panel'+i).style.display=(i===n?'block':'none');document.getElementById('tab'+i).classList.toggle('active',i===n);}); }
+async function postingFB(){ const caption=document.getElementById('caption').value.trim(); const mediaUrl=document.getElementById('mediaUrl').value.trim(); const mediaType=document.getElementById('mediaType').value; if(!caption&&!mediaUrl) return showErr('Caption atau media wajib diisi.'); try{ const res=await callBackend('post_fb',{caption,mediaUrl,mediaType}); if(res.ok||res.success){showOk('Postingan terkirim! ID: '+(res.postId||'')); simpanSinkron();} else showErr(res.error||'Gagal posting'); }catch(e){ showErr(e.message); } }
+function isiTemplate(k){ const t={promo:'🧵 KELAS MENJAHIT - SEWING TRAINING\n\nDari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!',jadwal:'📅 JADWAL BATCH BARU - SEWING TRAINING\n\nBatch baru segera dibuka! Kuota terbatas.\n\nTanya jadwal & daftar lewat DM ya!',hasil:'✨ HASIL KARYA PRAKTIK PESERTA SEWING TRAINING MINGGU INI!\n\nDari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!'}; document.getElementById('caption').value=t[k]||''; }
+function showTab(n){ [1,2,3,4,5,6].forEach(i=>{document.getElementById('panel'+i).style.display=(i===n?'block':'none');document.getElementById('tab'+i).classList.toggle('active',i===n);}); }
+// ===== MODE + OTOMATISASI + JADWAL SERVER + ANALISA =====
+function tandaiMode(m){ ['MANUAL','SEMI','AUTO'].forEach(x=>{ const el=document.getElementById('mode'+x); if(el) el.classList.toggle('sel',x===m); }); document.getElementById('modeInfo').textContent='Mode aktif: '+m; }
+async function muatMode(){ try{ const res=await callBackend('get_auto_mode'); if(res.ok) tandaiMode(res.mode||'SEMI'); }catch(e){} }
+async function setMode(m){ try{ const res=await callBackend('set_auto_mode',{mode:m}); if(res.ok){ tandaiMode(m); showOk('Mode diubah ke '+m+(m==='SEMI'?' — robot siapkan draf, kamu setujui dulu.':m==='AUTO'?' — robot langsung balas template aman.':' — semua manual.')); } else showErr(res.error||'Gagal ubah mode'); }catch(e){ showErr(e.message); } }
+async function jalankanOtomatisasi(){ try{ const res=await callBackend('run_auto_jobs'); if(res.ok){ showOk('Otomatisasi jalan: sinkron + jadwal + draf balasan + analisa diperbarui.'); simpanSinkron(); } else showErr(res.error||'Gagal jalankan otomatisasi'); }catch(e){ showErr(e.message); } }
+async function jadwalkanPostServer(){ const caption=document.getElementById('caption').value.trim(); const mediaUrl=document.getElementById('mediaUrl').value.trim(); const mediaType=document.getElementById('mediaType').value; const jadwal=document.getElementById('jadwalPost').value; const ulang=document.getElementById('jadwalUlang').value; if(!caption&&!mediaUrl) return showErr('Caption atau media wajib diisi.'); if(!jadwal) return showErr('Pilih tanggal & jam jadwal dulu.'); try{ const res=await callBackend('schedule_post',{caption,mediaUrl,mediaType,jadwal,ulang}); if(res.ok){ showOk('Post dijadwalkan di server — HP boleh mati, tetap terkirim.'); window._jadwal=res.items||[]; renderJadwalServer(); } else showErr(res.error||'Gagal jadwalkan'); }catch(e){ showErr(e.message); } }
+async function muatJadwalServer(){ try{ const res=await callBackend('get_schedule'); if(res.ok){ window._jadwal=res.items||[]; renderJadwalServer(); } }catch(e){} }
+function renderJadwalServer(){ const el=document.getElementById('jadwalList'); if(!el) return; const a=window._jadwal||[]; el.innerHTML='<h3>⏰ Post Terjadwal (Server) — '+a.filter(j=>String(j.Status)==='MENUNGGU').length+' menunggu</h3>'+(a.map(j=>'<div class="item"><b>'+(j.Caption||'').slice(0,90)+'</b><div class="small">🕐 '+fmtWaktu(j.Jadwal)+' • '+(j.Ulangi||'Sekali')+' • Status: '+j.Status+'</div>'+(String(j.Status)==='MENUNGGU'?'<button class="btn-ghost" onclick="batalJadwal(\''+j.ID+'\')">Batalkan</button>':'')).join('')||'<div class="small">Belum ada post terjadwal.</div>'); }
+async function batalJadwal(id){ try{ const res=await callBackend('cancel_schedule',{scheduleId:id}); if(res.ok){ window._jadwal=res.items||[]; renderJadwalServer(); showOk('Jadwal dibatalkan.'); } else showErr(res.error||'Gagal batalkan'); }catch(e){ showErr(e.message); } }
+async function muatAnalisa(){ showSkeleton(document.getElementById('analisaBox')); try{ const res=await callBackend('get_analytics'); if(res.ok){ window._analisa=res.analytics; renderAnalisa(); document.getElementById('leadBaru').textContent=res.analytics.leadBaru||0; document.getElementById('antreanCount').textContent=res.analytics.antreanMenunggu||0; document.getElementById('antreanTabCount').textContent=res.analytics.antreanMenunggu||0; } else showErr(res.error||'Gagal hitung analisa'); }catch(e){ showErr(e.message); } }
+function renderAnalisa(){ const a=window._analisa; const box=document.getElementById('analisaBox'); if(!a){ box.innerHTML='<div class="small">Klik Hitung Ulang Analisa.</div>'; return; } const mode=document.getElementById('analisaMode').value; document.getElementById('analisaManual').style.display=(mode==='manual'?'block':'none'); const topikHtml=Object.keys(a.topik||{}).map(k=>'<span class="pill">'+k+': '+(a.topik[k]||0)+'</span>').join(' '); box.innerHTML='<div class="grid"><div class="kpi"><small>DM 7 hari</small><b>'+a.dm7+'</b></div><div class="kpi"><small>Komen 7 hari</small><b>'+a.komen7+'</b></div><div class="kpi"><small>Post 7 hari</small><b>'+a.post7+'</b></div><div class="kpi"><small>DM Dibalas (total)</small><b>'+a.dmDibalas+'</b></div><div class="kpi"><small>Komen Dibalas (total)</small><b>'+a.komenDibalas+'</b></div><div class="kpi"><small>Lead Baru (7 hari)</small><b>'+a.leadBaru+'</b></div></div><div class="item"><b>🔥 Topik yang paling banyak ditanya:</b> '+a.topikTerbanyak+'<br>'+topikHtml+'<br><br><b>⏰ Jam paling ramai orang chat:</b> '+a.jamRamai+'<br><br><b>🤖 Saran otomatis (robot):</b><br>'+a.saran+'<br><br><span class="small">Mode analisa: '+(mode==='manual'?'MANUAL — kamu yang pilih promosi di bawah, saran robot jadi pembanding.':'OTOMATIS — ikuti saran robot di atas.')+'</span></div><div class="item"><b>👥 Lead terbaru:</b><br>'+((a.leads||[]).map(l=>l.Nama+' — '+l.Minat+' ('+l['Status Lead']+')').join('<br>')||'Belum ada lead.')+'</div>'; }
+function pakaiSaranManual(topik){ showOk('Promosi manual dipilih: fokus ke '+topik+'. '+SARAN_PROMOSI[topik]); const box=document.getElementById('analisaBox'); if(box) box.innerHTML+='<div class="item"><b>✋ Pilihan manualmu:</b> Fokus ke '+topik+'<br>'+SARAN_PROMOSI[topik]+'</div>'; }
+async function muatAntrean(){ showSkeleton(document.getElementById('antreanList')); try{ const res=await callBackend('get_queue'); if(res.ok){ window._antrean=res.items||[]; renderAntrean(); } else showErr(res.error||'Gagal muat antrean'); }catch(e){ showErr(e.message); } }
+function renderAntrean(){ const list=(window._antrean||[]).filter(q=>String(q.Status)==='MENUNGGU_PERSETUJUAN'); document.getElementById('antreanTabCount').textContent=list.length; document.getElementById('antreanCount').textContent=list.length; document.getElementById('antreanList').innerHTML=list.map(q=>'<div class="item"><b>'+q.Nama+' ('+q.Sumber+')</b><div class="small">Pesan masuk: '+(q['Pesan Masuk']||'')+'</div><div class="small">Target: '+q['Target ID']+' • '+fmtWaktu(q.Timestamp)+'</div><p><b>Draf balasan robot:</b></p><textarea class="dm-reply" id="aq-'+q.ID+'">'+(q['Saran Balasan']||'')+'</textarea><br><div class="row"><button class="btn-green" onclick="setujuiAntrean(\''+q.ID+'\')">✅ Setujui &amp; Kirim</button><button class="btn-ghost" onclick="tolakAntrean(\''+q.ID+'\')">❌ Tolak</button></div></div>').join('')||'<div class="small">Tidak ada antrean menunggu. Semua sudah dibalas / belum ada DM & komen baru.</div>'; }
+async function setujuiAntrean(id){ const el=document.getElementById('aq-'+id); try{ const res=await callBackend('approve_reply',{queueId:id,replyText:el?el.value:''}); if(res.ok){ showOk('Balasan disetujui & terkirim.'); window._antrean=res.items||[]; renderAntrean(); simpanSinkron(); } else showErr(res.error||'Gagal kirim'); }catch(e){ showErr(e.message); } }
+async function tolakAntrean(id){ try{ const res=await callBackend('reject_reply',{queueId:id}); if(res.ok){ window._antrean=res.items||[]; renderAntrean(); showOk('Draf ditolak, tidak terkirim.'); } else showErr(res.error||'Gagal tolak'); }catch(e){ showErr(e.message); } }
 if(GAS) simpanSinkron();
 </script><script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body></html>
