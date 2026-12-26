@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBOT SEWING TRAINING</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111827">
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-4">
+<div class="max-w-md mx-auto bg-white rounded-2xl p-5 shadow">
+<h1 class="text-xl font-bold">ROBOT SEWING TRAINING V7</h1>
+<p class="text-sm text-gray-500">FB + IG + Threads | Token Permanen | Data di Sheet</p>
+
+<!-- PILIH PLATFORM -->
+<div class="mt-4">
+<p class="font-bold text-sm">Posting Ke Mana?</p>
+<label class="block mt-2"><input type="checkbox" id="cbFB" checked> Facebook - Bisa Teks Doang</label>
+<label class="block"><input type="checkbox" id="cbThreads"> Threads - Bisa Teks Doang (Max 500 karakter)</label>
+<label class="block"><input type="checkbox" id="cbIG"> Instagram - WAJIB Foto/Video</label>
+<p id="warnIG" class="hidden text-red-500 text-xs font-bold mt-1">⚠️ Instagram wajib upload foto/video, upload dulu bro!</p>
+</div>
+
+<!-- ISI POSTINGAN -->
+<div class="mt-4">
+<p class="font-bold text-sm">Isi Postingan</p>
+<textarea id="caption" rows="4" class="w-full border rounded-lg p-2 mt-1" placeholder="Tulis caption di sini... Misal: Update Harga Kain Hari Ini..."></textarea>
+<input type="file" id="media" accept="image/*,video/*" class="mt-2 text-sm">
+<p class="text-xs text-gray-400">Kalau centang IG, wajib pilih foto/video di atas.</p>
+</div>
+
+<!-- TOMBOL -->
+<button id="btnPost" onclick="kirim()" class="w-full bg-black text-white py-3 rounded-xl mt-4 font-bold">POSTING SEKARANG</button>
+<p id="status" class="text-center text-sm mt-3"></p>
+
+<div class="mt-4 bg-gray-50 p-3 rounded-lg text-xs">
+<b>STATUS SISTEM:</b><br>
+- Vercel: <span class="text-green-600 font-bold">JALAN ✅</span><br>
+- Apps Script: <span id="statusGS">Belum disambung (STEP 3)</span><br>
+- Token Permanen: <span id="statusToken">Belum disambung (STEP 3)</span>
+</div>
+</div>
+
+<script>
+// Nanti di STEP 3, URL ini diganti sama URL Apps Script kaka
+const APPS_SCRIPT_URL = "GANTI_DENGAN_URL_APPS_SCRIPT_DI_STEP_3";
+
+const cbIG = document.getElementById('cbIG');
+const media = document.getElementById('media');
+const warnIG = document.getElementById('warnIG');
+const btnPost = document.getElementById('btnPost');
+
+function cekIG(){
+  if(cbIG.checked && !media.files.length){
+    warnIG.classList.remove('hidden');
+    btnPost.disabled = true;
+    btnPost.classList.add('opacity-50');
+  } else {
+    warnIG.classList.add('hidden');
+    btnPost.disabled = false;
+    btnPost.classList.remove('opacity-50');
+  }
+}
+cbIG.addEventListener('change', cekIG);
+media.addEventListener('change', cekIG);
+
+function kirim(){
+  if(cbIG.checked && !media.files.length){
+    alert('Instagram wajib foto/video bro, upload dulu!');
+    return;
+  }
+  document.getElementById('status').innerText = "Siap posting ke: " + 
+    (document.getElementById('cbFB').checked ? "FB " : "") +
+    (document.getElementById('cbThreads').checked ? "Threads " : "") +
+    (document.getElementById('cbIG').checked ? "IG " : "") +
+    " - Tapi Apps Script belum disambung, lanjut ke STEP 3 ya!";
+}
+cekIG();
+</script>
+</body>
+</html>
