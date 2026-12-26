@@ -1,82 +1,708 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ROBOT SEWING TRAINING</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#111827">
-<script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sewing Training Studio — FB, Komen & DM Control</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sub {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.online {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
+
+    .badge.err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    /* Statistik Ringkas */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090e1a;
+      color: var(--text);
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      background: var(--blue);
+      color: #fff;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button.primary { background: var(--primary); color: #022c22; }
+    button.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.chip {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tabs button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 11px 8px;
+    }
+
+    .nav-tabs button.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    /* Feed & Chat Items */
+    .feed-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .feed-item {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sender {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .msg-bubble {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+    }
+
+    .replied-box {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #a7f3d0;
+      border-radius: 6px;
+    }
+
+    .reply-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .reply-controls input {
+      flex: 1;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .toast.ok { border-color: var(--primary); color: #6ee7b7; }
+    .toast.err { border-color: var(--danger); color: #fca5a5; }
+
+    @media (max-width: 600px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
-<body class="bg-gray-100 p-4">
-<div class="max-w-md mx-auto bg-white rounded-2xl p-5 shadow">
-<h1 class="text-xl font-bold">ROBOT SEWING TRAINING V7</h1>
-<p class="text-sm text-gray-500">FB + IG + Threads | Token Permanen | Data di Sheet</p>
+<body>
+  <div class="container">
+    <!-- HEADER & KONEKSI -->
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <h1>Sewing Training Studio</h1>
+          <p class="sub">Tahap 1: Facebook Page Posting, Komen & DM Inbox (Sinkron Sheet)</p>
+        </div>
+        <span id="connBadge" class="badge">Belum Terhubung</span>
+      </div>
 
-<!-- PILIH PLATFORM -->
-<div class="mt-4">
-<p class="font-bold text-sm">Posting Ke Mana?</p>
-<label class="block mt-2"><input type="checkbox" id="cbFB" checked> Facebook - Bisa Teks Doang</label>
-<label class="block"><input type="checkbox" id="cbThreads"> Threads - Bisa Teks Doang (Max 500 karakter)</label>
-<label class="block"><input type="checkbox" id="cbIG"> Instagram - WAJIB Foto/Video</label>
-<p id="warnIG" class="hidden text-red-500 text-xs font-bold mt-1">⚠️ Instagram wajib upload foto/video, upload dulu bro!</p>
-</div>
+      <label for="scriptUrl">Google Apps Script Web App URL (<code>.../exec</code>)</label>
+      <div class="row">
+        <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
+        <button class="ghost" onclick="saveAndSync()">Simpan & Sinkronkan</button>
+        <button class="ghost" onclick="runSetupSheet()">Setup Tab Sheet</button>
+      </div>
+      <div id="globalToast" class="toast"></div>
+    </div>
 
-<!-- ISI POSTINGAN -->
-<div class="mt-4">
-<p class="font-bold text-sm">Isi Postingan</p>
-<textarea id="caption" rows="4" class="w-full border rounded-lg p-2 mt-1" placeholder="Tulis caption di sini... Misal: Update Harga Kain Hari Ini..."></textarea>
-<input type="file" id="media" accept="image/*,video/*" class="mt-2 text-sm">
-<p class="text-xs text-gray-400">Kalau centang IG, wajib pilih foto/video di atas.</p>
-</div>
+    <!-- STATISTIK RINGKAS -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Post FB</div>
+        <div class="stat-val" id="statPosts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Komen Belum Dibalas</div>
+        <div class="stat-val" id="statKomen">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">DM Belum Dibalas</div>
+        <div class="stat-val" id="statInbox">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Platform Aktif</div>
+        <div class="stat-val" style="font-size:16px; padding-top:6px; color:#60a5fa;">FB Page + DM</div>
+      </div>
+    </div>
 
-<!-- TOMBOL -->
-<button id="btnPost" onclick="kirim()" class="w-full bg-black text-white py-3 rounded-xl mt-4 font-bold">POSTING SEKARANG</button>
-<p id="status" class="text-center text-sm mt-3"></p>
+    <!-- NAVIGASI UTAMA -->
+    <div class="nav-tabs">
+      <button id="btn-post" class="active" onclick="openTab('post')">1. Posting FB</button>
+      <button id="btn-komen" onclick="openTab('komen')">2. Komen (<span id="tabKomenCount">0</span>)</button>
+      <button id="btn-inbox" onclick="openTab('inbox')">3. DM Inbox (<span id="tabInboxCount">0</span>)</button>
+      <button id="btn-riwayat" onclick="openTab('riwayat')">4. Riwayat Post</button>
+    </div>
 
-<div class="mt-4 bg-gray-50 p-3 rounded-lg text-xs">
-<b>STATUS SISTEM:</b><br>
-- Vercel: <span class="text-green-600 font-bold">JALAN ✅</span><br>
-- Apps Script: <span id="statusGS">Belum disambung (STEP 3)</span><br>
-- Token Permanen: <span id="statusToken">Belum disambung (STEP 3)</span>
-</div>
-</div>
+    <!-- PANEL 1: POSTING FACEBOOK -->
+    <div id="panel-post" class="card">
+      <h2>Buat Postingan Facebook Page</h2>
+      <div class="row" style="margin-bottom:6px">
+        <button class="chip" onclick="applyCaptionTemplate('promo')">+ Template Promo Kelas</button>
+        <button class="chip" onclick="applyCaptionTemplate('jadwal')">+ Template Jadwal Batch</button>
+        <button class="chip" onclick="applyCaptionTemplate('karya')">+ Template Hasil Jahitan</button>
+      </div>
 
-<script>
-// Nanti di STEP 3, URL ini diganti sama URL Apps Script kaka
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYUFoX6meYD7EVc2BXGSE7a7YsL0dJh5le3lDBA3U06dc8uxKojX0zis4qsQCzlkRtBg/exec";
+      <label for="caption">Caption Konten</label>
+      <textarea id="caption" placeholder="Tulis info kursus menjahit, jadwal kelas, atau promo di sini..."></textarea>
 
-const cbIG = document.getElementById('cbIG');
-const media = document.getElementById('media');
-const warnIG = document.getElementById('warnIG');
-const btnPost = document.getElementById('btnPost');
+      <div class="row">
+        <div style="flex:1; min-width:160px">
+          <label for="mediaType">Jenis Media</label>
+          <select id="mediaType">
+            <option value="image">Foto (URL Publik)</option>
+            <option value="video">Video (URL Publik)</option>
+          </select>
+        </div>
+        <div style="flex:2; min-width:220px">
+          <label for="mediaUrl">URL Foto / Video (Opsional)</label>
+          <input id="mediaUrl" type="url" placeholder="https://... (kosongkan jika teks saja)" />
+        </div>
+      </div>
 
-function cekIG(){
-  if(cbIG.checked && !media.files.length){
-    warnIG.classList.remove('hidden');
-    btnPost.disabled = true;
-    btnPost.classList.add('opacity-50');
-  } else {
-    warnIG.classList.add('hidden');
-    btnPost.disabled = false;
-    btnPost.classList.remove('opacity-50');
-  }
-}
-cbIG.addEventListener('change', cekIG);
-media.addEventListener('change', cekIG);
+      <div class="row" style="margin-top:14px">
+        <button id="btnSendPost" class="primary" onclick="publishPost()">Publikasikan ke Facebook</button>
+      </div>
+      <div id="postToast" class="toast"></div>
+    </div>
 
-function kirim(){
-  if(cbIG.checked && !media.files.length){
-    alert('Instagram wajib foto/video bro, upload dulu!');
-    return;
-  }
-  document.getElementById('status').innerText = "Siap posting ke: " + 
-    (document.getElementById('cbFB').checked ? "FB " : "") +
-    (document.getElementById('cbThreads').checked ? "Threads " : "") +
-    (document.getElementById('cbIG').checked ? "IG " : "") +
-    " - Tapi Apps Script belum disambung, lanjut ke STEP 3 ya!";
-}
-cekIG();
-</script>
+    <!-- PANEL 2: KOMENTAR FACEBOOK -->
+    <div id="panel-komen" class="card" style="display:none">
+      <div class="header-top">
+        <h2>Komentar Masuk Facebook</h2>
+        <button id="btnSyncKomen" onclick="syncComments()">Tarik Komen Terbaru dari FB</button>
+      </div>
+      <p class="sub">Balasan otomatis terkirim ke Facebook dan tercatat di tab <b>KOMEN</b>.</p>
+      <div id="komenList" class="feed-list"></div>
+    </div>
+
+    <!-- PANEL 3: DM / INBOX MESSENGER -->
+    <div id="panel-inbox" class="card" style="display:none">
+      <div class="header-top">
+        <h2>DM / Inbox Messenger</h2>
+        <button id="btnSyncInbox" onclick="syncInbox()">Tarik DM Terbaru dari FB</button>
+      </div>
+      <p class="sub">Klik chip template cepat di bawah tiap pesan untuk closing lebih cepat.</p>
+      <div id="inboxList" class="feed-list"></div>
+    </div>
+
+    <!-- PANEL 4: RIWAYAT POSTING -->
+    <div id="panel-riwayat" class="card" style="display:none">
+      <div class="header-top">
+        <h2>10 Postingan Terakhir (Tab POSTING)</h2>
+        <button class="ghost" onclick="loadDashboard()">Refresh Data</button>
+      </div>
+      <div id="riwayatList" class="feed-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "SEWING_TRAINING_GAS_URL";
+    const QUICK_REPLIES = [
+      { label: "Info Biaya", text: "Halo Kak! Untuk biaya kursus menjahit mulai dari paket dasar sampai mahir, detail rincian & jadwalnya bisa langsung kami kirimkan ya. Kakak minat kelas reguler atau privat?" },
+      { label: "Jadwal", text: "Halo Kak! Jadwal kelas tersedia setiap Senin–Sabtu (sesi pagi 09.00 & siang 13.00). Kakak bisa pilih hari yang paling luang." },
+      { label: "Lokasi", text: "Halo Kak! Workshop Sewing Training buka setiap hari kerja. Boleh infokan domisili Kakak agar kami share titik lokasi lengkapnya?" }
+    ];
+
+    const urlInput = document.getElementById("scriptUrl");
+    urlInput.value = localStorage.getItem(STORAGE_KEY) || "";
+
+    function showToast(elId, msg, isOk = true) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = "toast show " + (isOk ? "ok" : "err");
+    }
+
+    function getScriptUrl() {
+      const val = (urlInput.value || localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (!val) throw new Error("Isi dulu Apps Script Web App URL (.../exec) di kotak atas.");
+      return val;
+    }
+
+    async function apiPost(payload) {
+      const url = getScriptUrl();
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("Respon server tidak valid: " + text.slice(0, 120));
+      }
+    }
+
+    function openTab(tabName) {
+      ["post", "komen", "inbox", "riwayat"].forEach(name => {
+        document.getElementById("btn-" + name).classList.toggle("active", name === tabName);
+        document.getElementById("panel-" + name).style.display = name === tabName ? "block" : "none";
+      });
+    }
+
+    function applyCaptionTemplate(type) {
+      const box = document.getElementById("caption");
+      const templates = {
+        promo: "PENDAFTARAN KURSUS MENJAHIT BATCH BARU DIBUKA!\n\nBelajar dari nol sampai bisa bikin pola & jahit baju sendiri. Praktik langsung menggunakan mesin jahit industri & portable.\n\nKuota terbatas per kelas! Ketik 'INFO' di komentar atau langsung DM kami untuk rincian biaya & jadwal.",
+        jadwal: "JADWAL KELAS MENJAHIT MINGGU INI:\n- Kelas Dasar (Pengenalan Mesin & Pola Dasar)\n- Kelas Terampil (Kemeja, Rok & Gamis)\n- Kelas Privat (Jadwal Fleksibel)\n\nLangsung kirim pesan ke Inbox untuk mengamankan kursi belajar Anda!",
+        karya: "Hasil karya praktik peserta Sewing Training minggu ini! Dari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!"
+      };
+      box.value = templates[type] || "";
+    }
+
+    async function saveAndSync() {
+      const val = urlInput.value.trim();
+      if (!val) {
+        showToast("globalToast", "URL Apps Script masih kosong.", false);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      showToast("globalToast", "URL disimpan. Memeriksa koneksi & menyinkronkan data...", true);
+      await loadDashboard();
+    }
+
+    async function runSetupSheet() {
+      try {
+        showToast("globalToast", "Menyiapkan 5 tab & header di Google Sheet...", true);
+        const res = await apiPost({ action: "setup_sheet" });
+        if (!res.ok) throw new Error(res.error || "Gagal setup sheet");
+        showToast("globalToast", res.message || "Tab & header Sheet berhasil dibuat.", true);
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function loadDashboard() {
+      const badge = document.getElementById("connBadge");
+      try {
+        const res = await apiPost({ action: "get_dashboard" });
+        if (!res.ok) throw new Error(res.error || "Gagal memuat dashboard");
+
+        badge.textContent = "Terhubung & Sinkron";
+        badge.className = "badge online";
+
+        document.getElementById("statPosts").textContent = res.stats.totalPosts;
+        document.getElementById("statKomen").textContent = res.stats.unrepliedComments;
+        document.getElementById("statInbox").textContent = res.stats.unrepliedInbox;
+        document.getElementById("tabKomenCount").textContent = res.stats.unrepliedComments;
+        document.getElementById("tabInboxCount").textContent = res.stats.unrepliedInbox;
+
+        renderComments(res.comments || []);
+        renderInbox(res.inbox || []);
+        renderPosts(res.posts || []);
+        showToast("globalToast", "Sinkronisasi data Sheet berhasil.", true);
+      } catch (err) {
+        badge.textContent = "Koneksi Gagal";
+        badge.className = "badge err";
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function publishPost() {
+      const btn = document.getElementById("btnSendPost");
+      btn.disabled = true;
+      showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
+      try {
+        const res = await apiPost({
+          action: "post_fb",
+          caption: document.getElementById("caption").value.trim(),
+          mediaUrl: document.getElementById("mediaUrl").value.trim(),
+          mediaType: document.getElementById("mediaType").value
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal posting");
+        showToast("postToast", "Berhasil terbit di Facebook Page & tercatat di Sheet POSTING!", true);
+        document.getElementById("caption").value = "";
+        document.getElementById("mediaUrl").value = "";
+        await loadDashboard();
+      } catch (err) {
+        showToast("postToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function syncComments() {
+      const btn = document.getElementById("btnSyncKomen");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "sync_comments" });
+        if (!res.ok) throw new Error(res.error || "Gagal tarik komentar");
+        renderComments(res.items || []);
+        showToast("globalToast", `Sync Komen selesai (+${res.added || 0} komentar baru).`, true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik Komen Terbaru dari FB";
+      }
+    }
+
+    async function sendCommentReply(commentId, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "reply_comment",
+          commentId: commentId,
+          replyText: replyText
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal membalas komentar");
+        showToast("globalToast", "Balasan komentar terkirim ke Facebook!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function syncInbox() {
+      const btn = document.getElementById("btnSyncInbox");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "sync_inbox" });
+        if (!res.ok) throw new Error(res.error || "Gagal tarik inbox");
+        renderInbox(res.items || []);
+        showToast("globalToast", `Sync Inbox selesai (+${res.added || 0} pesan baru).`, true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik DM Terbaru dari FB";
+      }
+    }
+
+    async function sendDmReply(recipientId, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "reply_dm",
+          recipientId: recipientId,
+          replyText: replyText
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal mengirim DM");
+        showToast("globalToast", "Balasan DM terkirim ke Messenger!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    function fillQuickReply(inputId, text) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = text;
+        el.focus();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderComments(items) {
+      const box = document.getElementById("komenList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada data komentar. Klik <b>Tarik Komen Terbaru dari FB</b>.</div>`;
+        return;
+      }
+      box.innerHTML = items.map((item, idx) => {
+        const inputId = `komen-inp-${idx}`;
+        const isDone = item.status === "DIBALAS";
+        const chipsHtml = QUICK_REPLIES.map(q =>
+          `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
+        ).join("");
+
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">${escapeHtml(item.senderName)} <span class="sub">(${escapeHtml(item.timestamp)})</span></span>
+              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(item.status)}</span>
+            </div>
+            <div class="msg-bubble">${escapeHtml(item.text)}</div>
+            ${isDone
+              ? `<div class="replied-box"><b>Balasan Anda:</b> ${escapeHtml(item.replyText)}</div>`
+              : `<div class="row">${chipsHtml}</div>
+                 <div class="reply-controls">
+                   <input id="${inputId}" type="text" placeholder="Tulis balasan komentar..." />
+                   <button class="primary" onclick="sendCommentReply('${escapeHtml(item.commentId)}', '${inputId}')">Balas</button>
+                 </div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderInbox(items) {
+      const box = document.getElementById("inboxList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada pesan DM masuk. Klik <b>Tarik DM Terbaru dari FB</b>.</div>`;
+        return;
+      }
+      box.innerHTML = items.map((item, idx) => {
+        const inputId = `dm-inp-${idx}`;
+        const isDone = item.status === "DIBALAS";
+        const chipsHtml = QUICK_REPLIES.map(q =>
+          `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
+        ).join("");
+
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">${escapeHtml(item.senderName)} <span class="sub">(${escapeHtml(item.timestamp)})</span></span>
+              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(item.status)}</span>
+            </div>
+            <div class="msg-bubble">${escapeHtml(item.text)}</div>
+            ${isDone
+              ? `<div class="replied-box"><b>Balasan DM Anda:</b> ${escapeHtml(item.replyText)}</div>`
+              : `<div class="row">${chipsHtml}</div>
+                 <div class="reply-controls">
+                   <input id="${inputId}" type="text" placeholder="Tulis balasan DM Messenger..." />
+                   <button class="primary" onclick="sendDmReply('${escapeHtml(item.senderId)}', '${inputId}')">Kirim DM</button>
+                 </div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPosts(items) {
+      const box = document.getElementById("riwayatList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada riwayat postingan di Sheet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="feed-item">
+          <div class="feed-head">
+            <span class="sender">${escapeHtml(item.platform)} • <span class="sub">${escapeHtml(item.timestamp)}</span></span>
+            <span class="badge ${item.status === 'SUKSES' ? 'online' : 'err'}">${escapeHtml(item.status)}</span>
+          </div>
+          <div class="msg-bubble">${escapeHtml(item.caption || "[Media tanpa caption]")}</div>
+          ${item.mediaUrl ? `<div class="sub">Media: ${escapeHtml(item.mediaUrl)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // Otomatis sinkron saat halaman dibuka jika URL sudah tersimpan
+    if (urlInput.value.trim()) {
+      loadDashboard();
+    }
+  </script>
 </body>
 </html>
