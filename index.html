@@ -420,6 +420,12 @@
       </div>
 
       <label for="scriptUrl">URL Web App Google Apps Script (<code>.../exec</code>)</label>
+      <div class="row" style="margin-bottom:8px">
+        <select id="pageProfileSelect" onchange="switchPageProfile(this.value)" style="flex:1; min-width:220px"></select>
+        <input id="pageProfileName" type="text" placeholder="Nama Page (misal: Tehnik jahit)" style="max-width:230px" />
+        <button type="button" class="ghost" onclick="addOrUpdatePageProfile()">+ Simpan Page</button>
+        <button type="button" class="danger" onclick="removeCurrentPageProfile()">Hapus Page</button>
+      </div>
       <div class="row">
         <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
         <button onclick="saveAndSync()">Simpan & Sinkronkan</button>
@@ -667,6 +673,7 @@
 
   <script>
     const STORAGE_KEY = "SEWING_TRAINING_GAS_URL";
+    const PROFILES_KEY = "SEWING_TRAINING_PAGE_PROFILES_V1";
     const QUICK_REPLIES = [
       { label: "Info Biaya", text: "Halo Kak! Untuk biaya kursus menjahit mulai dari paket dasar sampai mahir, detail rincian & jadwalnya bisa langsung kami kirimkan ya. Kakak minat kelas reguler atau privat?" },
       { label: "Jadwal", text: "Halo Kak! Jadwal kelas tersedia setiap Senin–Sabtu (sesi pagi 09.00 & siang 13.00). Kakak bisa pilih hari yang paling luang." },
@@ -674,97 +681,96 @@
     ];
 
     const urlInput = document.getElementById("scriptUrl");
-    urlInput.value = localStorage.getItem(STORAGE_KEY) || "";
+    const profileSelect = document.getElementById("pageProfileSelect");
+    const profileNameInput = document.getElementById("pageProfileName");
 
-    function showToast(elId, msg, isOk = true) {
-      const el = document.getElementById(elId);
-      el.textContent = msg;
-      el.className = "toast show " + (isOk ? "ok" : "err");
-    }
-
-    let loadingCount = 0;
-    function setLoading(isLoading, text = "Memproses permintaan ke server...") {
-      const bar = document.getElementById("globalLoading");
-      const label = document.getElementById("loadingText");
-      if (isLoading) {
-        loadingCount++;
-        label.textContent = text;
-        bar.classList.add("show");
-      } else {
-        loadingCount = Math.max(0, loadingCount - 1);
-        if (loadingCount === 0) bar.classList.remove("show");
-      }
-    }
-
-    let pendingConfirmAction = null;
-    function openConfirm(message, onYes) {
-      document.getElementById("confirmText").textContent = message;
-      pendingConfirmAction = onYes;
-      document.getElementById("confirmModal").classList.add("show");
-    }
-
-    function closeConfirm() {
-      pendingConfirmAction = null;
-      document.getElementById("confirmModal").classList.remove("show");
-    }
-
-    document.getElementById("confirmYesBtn").onclick = async function () {
-      const fn = pendingConfirmAction;
-      closeConfirm();
-      if (typeof fn === "function") await fn();
-    };
-
-    function getScriptUrl() {
-      const val = (urlInput.value || localStorage.getItem(STORAGE_KEY) || "").trim();
-      if (!val) throw new Error("Isi dulu URL Web App Google Apps Script (.../exec) di atas.");
-      return val;
-    }
-
-    async function apiPost(payload, loadingMsg = "Menghubungkan ke server...") {
-      setLoading(true, loadingMsg);
+    function loadPageProfiles() {
       try {
-        const url = getScriptUrl();
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        try {
-          return JSON.parse(text);
-        } catch (e) {
-          throw new Error("Respon server tidak valid: " + text.slice(0, 120));
-        }
-      } finally {
-        setLoading(false);
+        const raw = localStorage.getItem(PROFILES_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
       }
     }
 
-    function openTab(tabName) {
-      ["post", "komen", "inbox", "antrean", "riwayat", "template"].forEach(name => {
-        document.getElementById("btn-" + name).classList.toggle("active", name === tabName);
-        document.getElementById("panel-" + name).style.display = name === tabName ? "block" : "none";
-      });
-      if (tabName === "template") loadTemplates();
+    function savePageProfiles(list) {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
     }
 
-    function applyCaptionTemplate(type) {
-      const box = document.getElementById("caption");
-      const templates = {
-        promo: "PENDAFTARAN KURSUS MENJAHIT BATCH BARU DIBUKA!\n\nBelajar dari nol sampai bisa bikin pola & jahit baju sendiri. Praktik langsung menggunakan mesin jahit industri & portable.\n\nKuota terbatas per kelas! Ketik 'INFO' di komentar atau langsung DM kami untuk rincian biaya & jadwal.",
-        jadwal: "JADWAL KELAS MENJAHIT MINGGU INI:\n- Kelas Dasar (Pengenalan Mesin & Pola Dasar)\n- Kelas Terampil (Kemeja, Rok & Gamis)\n- Kelas Privat (Jadwal Fleksibel)\n\nLangsung kirim pesan ke Inbox untuk mengamankan kursi belajar Anda!",
-        karya: "Hasil karya praktik peserta Sewing Training minggu ini! Dari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!"
-      };
-      box.value = templates[type] || "";
+    function renderPageProfileDropdown(selectedUrl = "") {
+      const profiles = loadPageProfiles();
+      const activeUrl = (selectedUrl || localStorage.getItem(STORAGE_KEY) || urlInput.value || "").trim();
+
+      if (!profiles.length) {
+        profileSelect.innerHTML = `<option value="">-- Belum ada daftar Page tersimpan (isi URL lalu klik + Simpan Page) --</option>`;
+        return;
+      }
+
+      profileSelect.innerHTML = profiles.map((p, idx) => {
+        const val = encodeURIComponent(p.url);
+        const isSel = p.url === activeUrl ? "selected" : "";
+        return `<option value="${val}" ${isSel}>${idx + 1}. ${escapeHtml(p.name || "Page")} — ${escapeHtml(p.url.slice(-18))}</option>`;
+      }).join("");
+
+      const found = profiles.find(p => p.url === activeUrl);
+      if (found) {
+        profileNameInput.value = found.name || "";
+        urlInput.value = found.url || "";
+      }
     }
 
-    function updateModeUI(mode) {
-      const active = (mode || "SEMI").toUpperCase();
-      document.getElementById("activeModeLabel").textContent = active;
-      ["MANUAL", "SEMI", "AUTO"].forEach(m => {
-        document.getElementById("mode-" + m).classList.toggle("active", m === active);
-      });
+    async function switchPageProfile(encodedUrl) {
+      if (!encodedUrl) return;
+      const url = decodeURIComponent(encodedUrl).trim();
+      if (!url) return;
+      urlInput.value = url;
+      localStorage.setItem(STORAGE_KEY, url);
+      const profiles = loadPageProfiles();
+      const found = profiles.find(p => p.url === url);
+      if (found) profileNameInput.value = found.name || "";
+      showToast("globalToast", "Beralih ke " + (found?.name || "Page terpilih") + "...", true);
+      await loadDashboard();
     }
+
+    function addOrUpdatePageProfile() {
+      const url = (urlInput.value || "").trim();
+      const name = (profileNameInput.value || "").trim() || "Page Baru";
+      if (!url) {
+        showToast("globalToast", "Isi dulu URL Web App (.../exec) sebelum menyimpan Page.", false);
+        return;
+      }
+      const profiles = loadPageProfiles();
+      const idx = profiles.findIndex(p => p.url === url);
+      if (idx >= 0) {
+        profiles[idx].name = name;
+      } else {
+        profiles.push({ name, url });
+      }
+      savePageProfiles(profiles);
+      localStorage.setItem(STORAGE_KEY, url);
+      renderPageProfileDropdown(url);
+      showToast("globalToast", `Profil "${name}" tersimpan di dropdown.`, true);
+    }
+
+    function removeCurrentPageProfile() {
+      const url = (urlInput.value || "").trim();
+      const profiles = loadPageProfiles();
+      const next = profiles.filter(p => p.url !== url);
+      savePageProfiles(next);
+      if (next.length) {
+        urlInput.value = next[0].url;
+        profileNameInput.value = next[0].name;
+        localStorage.setItem(STORAGE_KEY, next[0].url);
+      } else {
+        profileNameInput.value = "";
+      }
+      renderPageProfileDropdown(urlInput.value);
+      showToast("globalToast", "Profil Page dihapus dari dropdown.", true);
+    }
+
+    urlInput.value = localStorage.getItem(STORAGE_KEY) || "";
+    renderPageProfileDropdown(urlInput.value);
 
     async function saveAndSync() {
       const val = urlInput.value.trim();
@@ -773,6 +779,12 @@
         return;
       }
       localStorage.setItem(STORAGE_KEY, val);
+      const profiles = loadPageProfiles();
+      const matched = profiles.find(p => p.url === val);
+      if (matched) {
+        profileNameInput.value = matched.name;
+        renderPageProfileDropdown(val);
+      }
       showToast("globalToast", "Menyimpan URL & menyinkronkan data...", true);
       await loadDashboard();
     }
