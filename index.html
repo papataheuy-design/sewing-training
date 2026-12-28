@@ -312,6 +312,79 @@
     .toast.ok { border-color: var(--primary); color: #6ee7b7; }
     .toast.err { border-color: var(--danger); color: #fca5a5; }
 
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    button.danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--blue);
+      padding: 10px 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #93c5fd;
+      backdrop-filter: blur(6px);
+    }
+
+    .loading-bar.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(147, 197, 253, 0.3);
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .confirm-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .confirm-modal.show {
+      display: flex;
+    }
+
+    .confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+    }
+
     @media (max-width: 640px) {
       .nav-tabs { grid-template-columns: repeat(2, 1fr); }
       .mode-grid { grid-template-columns: 1fr; }
@@ -319,6 +392,22 @@
   </style>
 </head>
 <body>
+  <div id="globalLoading" class="loading-bar">
+    <div class="spinner"></div>
+    <span id="loadingText">Memproses permintaan ke server...</span>
+  </div>
+
+  <div id="confirmModal" class="confirm-modal">
+    <div class="confirm-box">
+      <h2 style="margin:0 0 8px">Konfirmasi Hapus</h2>
+      <p id="confirmText" class="sub" style="margin-bottom:14px; color:var(--text)"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="ghost" onclick="closeConfirm()">Batal</button>
+        <button id="confirmYesBtn" class="danger" style="background:var(--danger); color:#fff">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <div class="container">
     <!-- HEADER & KONEKSI -->
     <div class="card">
@@ -430,9 +519,12 @@
     <div id="panel-komen" class="card" style="display:none">
       <div class="header-top">
         <h2>Komentar Masuk Facebook</h2>
-        <button id="btnSyncKomen" onclick="syncComments()">Tarik Komen Terbaru</button>
+        <div class="row">
+          <button id="btnSyncKomen" onclick="syncComments()">Tarik Komen Terbaru</button>
+          <button class="danger" onclick="askClearSheet('KOMEN', 'Kosongkan semua data di tab KOMEN?')">Kosongkan Tab</button>
+        </div>
       </div>
-      <p class="sub">Balasan otomatis terkirim ke Facebook dan tercatat di tab <b>KOMEN</b>.</p>
+      <p class="sub">Anda bisa membalas manual kapan saja (mode MANUAL/SEMI) atau menghapus komentar.</p>
       <div id="komenList" class="feed-list"></div>
     </div>
 
@@ -440,7 +532,10 @@
     <div id="panel-inbox" class="card" style="display:none">
       <div class="header-top">
         <h2>DM / Inbox Messenger</h2>
-        <button id="btnSyncInbox" onclick="syncInbox()">Tarik DM Terbaru</button>
+        <div class="row">
+          <button id="btnSyncInbox" onclick="syncInbox()">Tarik DM Terbaru</button>
+          <button class="danger" onclick="askClearSheet('INBOX', 'Kosongkan semua data di tab INBOX?')">Kosongkan Tab</button>
+        </div>
       </div>
       <p class="sub">Catatan: Facebook Messenger hanya mengizinkan balas DM dalam <b>24 jam</b> sejak pesan masuk.</p>
       <div id="inboxList" class="feed-list"></div>
@@ -450,19 +545,28 @@
     <div id="panel-antrean" class="card" style="display:none">
       <div class="header-top">
         <h2>Antrean Draf Balasan (Mode SEMI)</h2>
-        <button class="ghost" onclick="loadDashboard()">Refresh Antrean</button>
+        <div class="row">
+          <button class="ghost" onclick="loadDashboard()">Refresh Antrean</button>
+          <button class="danger" onclick="askClearSheet('ANTREAN', 'Kosongkan semua antrean draf?')">Kosongkan Tab</button>
+        </div>
       </div>
-      <p class="sub">Setujui draf balasan yang disiapkan robot sebelum dikirim ke user.</p>
+      <p class="sub">Edit teks draf jika perlu, lalu klik <b>Setujui & Kirim</b> atau hapus dari antrean.</p>
       <div id="antreanList" class="feed-list"></div>
     </div>
 
     <!-- PANEL 5: RIWAYAT & ANALISA -->
     <div id="panel-riwayat" class="card" style="display:none">
       <div class="header-top">
-        <h2>Analisa Minat & Riwayat Posting</h2>
-        <button class="ghost" onclick="loadAnalytics()">Hitung Analisa</button>
+        <h2>Analisa Minat, Jadwal & Riwayat Posting</h2>
+        <div class="row">
+          <button class="ghost" onclick="loadAnalytics()">Hitung Analisa</button>
+          <button class="danger" onclick="askClearSheet('POSTING', 'Kosongkan riwayat postingan di Sheet?')">Kosongkan Riwayat</button>
+        </div>
       </div>
       <div id="analisaBox" class="msg-bubble" style="margin-top:10px">Klik <b>Hitung Analisa</b> untuk melihat topik terbanyak (Harga / Jadwal / Daftar).</div>
+      <h3 style="margin:14px 0 6px; font-size:14px; color:#fcd34d">Jadwal Postingan Terdaftar</h3>
+      <div id="jadwalList" class="feed-list"></div>
+      <h3 style="margin:16px 0 6px; font-size:14px; color:#93c5fd">Riwayat Postingan Terbit</h3>
       <div id="riwayatList" class="feed-list"></div>
     </div>
 
@@ -578,24 +682,61 @@
       el.className = "toast show " + (isOk ? "ok" : "err");
     }
 
+    let loadingCount = 0;
+    function setLoading(isLoading, text = "Memproses permintaan ke server...") {
+      const bar = document.getElementById("globalLoading");
+      const label = document.getElementById("loadingText");
+      if (isLoading) {
+        loadingCount++;
+        label.textContent = text;
+        bar.classList.add("show");
+      } else {
+        loadingCount = Math.max(0, loadingCount - 1);
+        if (loadingCount === 0) bar.classList.remove("show");
+      }
+    }
+
+    let pendingConfirmAction = null;
+    function openConfirm(message, onYes) {
+      document.getElementById("confirmText").textContent = message;
+      pendingConfirmAction = onYes;
+      document.getElementById("confirmModal").classList.add("show");
+    }
+
+    function closeConfirm() {
+      pendingConfirmAction = null;
+      document.getElementById("confirmModal").classList.remove("show");
+    }
+
+    document.getElementById("confirmYesBtn").onclick = async function () {
+      const fn = pendingConfirmAction;
+      closeConfirm();
+      if (typeof fn === "function") await fn();
+    };
+
     function getScriptUrl() {
       const val = (urlInput.value || localStorage.getItem(STORAGE_KEY) || "").trim();
       if (!val) throw new Error("Isi dulu URL Web App Google Apps Script (.../exec) di atas.");
       return val;
     }
 
-    async function apiPost(payload) {
-      const url = getScriptUrl();
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const text = await res.text();
+    async function apiPost(payload, loadingMsg = "Menghubungkan ke server...") {
+      setLoading(true, loadingMsg);
       try {
-        return JSON.parse(text);
-      } catch (e) {
-        throw new Error("Respon server tidak valid: " + text.slice(0, 120));
+        const url = getScriptUrl();
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch (e) {
+          throw new Error("Respon server tidak valid: " + text.slice(0, 120));
+        }
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -639,12 +780,296 @@
     async function runSetupSheet() {
       try {
         showToast("globalToast", "Menyiapkan tab & header di Google Sheet...", true);
-        const res = await apiPost({ action: "setup_sheet" });
+        const res = await apiPost({ action: "setup_sheet" }, "Menyiapkan tab & header Sheet...");
         if (!res.ok) throw new Error(res.error || "Gagal setup sheet");
         showToast("globalToast", res.message || "Tab & header Sheet berhasil dibuat.", true);
       } catch (err) {
         showToast("globalToast", err.message, false);
       }
+    }
+
+    async function runResetDashboard() {
+      try {
+        showToast("globalToast", "Membersihkan antrean rusak & meluruskan header...", true);
+        const res = await apiPost({ action: "reset_dashboard" }, "Mereset & meluruskan data Sheet...");
+        if (!res.ok) throw new Error(res.error || "Gagal reset");
+        showToast("globalToast", res.message || "Reset selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function changeRobotMode(mode) {
+      try {
+        const res = await apiPost({ action: "set_mode", mode: mode }, "Mengubah mode robot ke " + mode + "...");
+        if (!res.ok) throw new Error(res.error || "Gagal ubah mode");
+        updateModeUI(res.mode);
+        showToast("globalToast", "Mode robot diubah ke: " + res.mode, true);
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function runAutomationNow() {
+      try {
+        showToast("globalToast", "Menjalankan otomatisasi...", true);
+        const res = await apiPost({ action: "run_automation" }, "Menjalankan robot otomatisasi...");
+        if (!res.ok) throw new Error(res.error || "Gagal menjalankan otomatisasi");
+        const auto = res.automation || {};
+        showToast("globalToast", `Otomatisasi selesai (Mode ${auto.mode}): ${auto.dibuat || 0} draf dibuat, ${auto.terkirim || 0} terkirim.`, true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function loadDashboard() {
+      const badge = document.getElementById("connBadge");
+      try {
+        const res = await apiPost({ action: "get_dashboard" }, "Menyinkronkan data dari Google Sheet...");
+        if (!res.ok) throw new Error(res.error || "Gagal memuat dashboard");
+
+        badge.textContent = "Terhubung (" + (res.version || "OK") + ")";
+        badge.className = "badge online";
+
+        updateModeUI(res.mode || "SEMI");
+        document.getElementById("statPosts").textContent = res.totalPosts || 0;
+        document.getElementById("statKomen").textContent = res.unrepliedComments || 0;
+        document.getElementById("statInbox").textContent = res.unrepliedInbox || 0;
+        document.getElementById("statAntrean").textContent = res.antreanMenunggu || 0;
+        document.getElementById("tabKomenCount").textContent = res.unrepliedComments || 0;
+        document.getElementById("tabInboxCount").textContent = res.unrepliedInbox || 0;
+        document.getElementById("tabAntreanCount").textContent = res.antreanMenunggu || 0;
+
+        renderComments(res.comments || []);
+        renderInbox(res.inbox || []);
+        renderQueue(res.antrean || []);
+        renderSchedules(res.jadwal || []);
+        renderPosts(res.posts || []);
+
+        if (res.warning) {
+          showToast("globalToast", "Terhubung dengan catatan: " + res.warning, false);
+        } else {
+          showToast("globalToast", "Sinkronisasi data Sheet berhasil.", true);
+        }
+      } catch (err) {
+        badge.textContent = "Koneksi Gagal";
+        badge.className = "badge err";
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function publishPost() {
+      const btn = document.getElementById("btnSendPost");
+      btn.disabled = true;
+      showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
+      try {
+        const res = await apiPost({
+          action: "post_fb",
+          caption: document.getElementById("caption").value.trim(),
+          mediaUrl: document.getElementById("mediaUrl").value.trim(),
+          mediaType: document.getElementById("mediaType").value
+        }, "Menerbitkan postingan ke Facebook...");
+        if (!res.ok) throw new Error(res.error || "Gagal posting");
+        showToast("postToast", "Berhasil terbit di Facebook Page & tercatat di Sheet POSTING!", true);
+        document.getElementById("caption").value = "";
+        document.getElementById("mediaUrl").value = "";
+        await loadDashboard();
+      } catch (err) {
+        showToast("postToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function scheduleNewPost() {
+      const jadwal = document.getElementById("scheduleTime").value;
+      const caption = document.getElementById("caption").value.trim();
+      const mediaUrl = document.getElementById("mediaUrl").value.trim();
+      if (!jadwal) {
+        showToast("postToast", "Pilih tanggal & jam jadwal terbit terlebih dahulu.", false);
+        return;
+      }
+      if (!caption && !mediaUrl) {
+        showToast("postToast", "Isi caption atau URL media terlebih dahulu.", false);
+        return;
+      }
+      const btn = document.getElementById("btnSchedulePost");
+      btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "schedule_post",
+          jadwal: jadwal,
+          caption: caption,
+          mediaUrl: mediaUrl,
+          mediaType: document.getElementById("mediaType").value
+        }, "Menyimpan jadwal terbit...");
+        if (!res.ok) throw new Error(res.error || "Gagal menyimpan jadwal");
+        showToast("postToast", res.message || "Jadwal terbit tersimpan di tab JADWAL!", true);
+        document.getElementById("caption").value = "";
+        document.getElementById("mediaUrl").value = "";
+        document.getElementById("scheduleTime").value = "";
+        await loadDashboard();
+      } catch (err) {
+        showToast("postToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function syncComments() {
+      const btn = document.getElementById("btnSyncKomen");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "get_comments" }, "Menarik komentar terbaru dari Facebook...");
+        if (!res.ok) throw new Error(res.error || "Gagal tarik komentar");
+        renderComments(res.items || []);
+        showToast("globalToast", "Sync Komen selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik Komen Terbaru";
+      }
+    }
+
+    async function sendCommentReply(commentId, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "reply_comment",
+          commentId: commentId,
+          text: replyText
+        }, "Mengirim balasan komentar ke Facebook...");
+        if (!res.ok) throw new Error(res.error || "Gagal membalas komentar");
+        showToast("globalToast", "Balasan komentar terkirim ke Facebook!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function syncInbox() {
+      const btn = document.getElementById("btnSyncInbox");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "get_inbox" }, "Menarik DM Messenger terbaru...");
+        if (!res.ok) throw new Error(res.error || "Gagal tarik inbox");
+        renderInbox(res.items || []);
+        showToast("globalToast", "Sync Inbox selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik DM Terbaru";
+      }
+    }
+
+    async function sendDmReply(psid, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "send_dm",
+          psid: psid,
+          text: replyText
+        }, "Mengirim balasan DM Messenger...");
+        if (!res.ok) throw new Error(res.error || "Gagal membalas DM");
+        showToast("globalToast", "Balasan DM Messenger terkirim!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function approveQueue(row, inputId) {
+      const customText = inputId ? document.getElementById(inputId).value.trim() : "";
+      try {
+        const res = await apiPost({
+          action: "approve_queue",
+          row: row,
+          text: customText
+        }, "Mengirim balasan yang disetujui...");
+        if (!res.ok) throw new Error(res.error || "Gagal menyetujui antrean");
+        showToast("globalToast", "Balasan dari antrean berhasil dikirim!", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function rejectQueue(row) {
+      try {
+        const res = await apiPost({ action: "reject_queue", row: row }, "Menolak draf antrean...");
+        if (!res.ok) throw new Error(res.error || "Gagal menolak antrean");
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    function askDeleteRow(sheet, row, label) {
+      openConfirm(`Hapus data ${label} ini dari tab ${sheet}?`, async () => {
+        try {
+          const res = await apiPost({ action: "delete_row", sheet: sheet, row: row }, "Menghapus data dari Sheet...");
+          if (!res.ok) throw new Error(res.error || "Gagal menghapus baris");
+          showToast("globalToast", "Data berhasil dihapus dari Sheet.", true);
+          await loadDashboard();
+        } catch (err) {
+          showToast("globalToast", err.message, false);
+        }
+      });
+    }
+
+    function askDeleteCommentFb(commentId, row) {
+      openConfirm("Hapus komentar ini secara permanen di Facebook Page & di Sheet?", async () => {
+        try {
+          const res = await apiPost({ action: "delete_comment_fb", commentId: commentId, row: row }, "Menghapus komentar di Facebook...");
+          if (!res.ok) throw new Error(res.error || "Gagal menghapus komentar di FB");
+          showToast("globalToast", "Komentar berhasil dihapus di Facebook & Sheet!", true);
+          await loadDashboard();
+        } catch (err) {
+          showToast("globalToast", err.message, false);
+        }
+      });
+    }
+
+    function askDeletePostFb(postId, row) {
+      openConfirm("Hapus postingan ini secara permanen di Facebook Page & di Sheet?", async () => {
+        try {
+          const res = await apiPost({ action: "delete_post_fb", postId: postId, row: row }, "Menghapus postingan di Facebook...");
+          if (!res.ok) throw new Error(res.error || "Gagal menghapus postingan di FB");
+          showToast("globalToast", "Postingan berhasil dihapus di Facebook & Sheet!", true);
+          await loadDashboard();
+        } catch (err) {
+          showToast("globalToast", err.message, false);
+        }
+      });
+    }
+
+    function askClearSheet(sheet, message) {
+      openConfirm(message, async () => {
+        try {
+          const res = await apiPost({ action: "clear_sheet", sheet: sheet }, "Mengosongkan tab " + sheet + "...");
+          if (!res.ok) throw new Error(res.error || "Gagal mengosongkan tab");
+          showToast("globalToast", `Tab ${sheet} berhasil dikosongkan.`, true);
+          await loadDashboard();
+        } catch (err) {
+          showToast("globalToast", err.message, false);
+        }
+      });
     }
 
     async function runResetDashboard() {
@@ -994,6 +1419,7 @@
         const commentText = item["Comment Text"] || "";
         const replyText = item["Reply Text"] || "";
         const commentId = item["Comment ID"] || "";
+        const rowNum = Number(item._row);
         const isDone = status === "DIBALAS";
         const chipsHtml = QUICK_REPLIES.map(q =>
           `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
@@ -1003,17 +1429,19 @@
           <div class="feed-item">
             <div class="feed-head">
               <span class="sender">${escapeHtml(senderName)} <span class="sub">(${escapeHtml(timestamp)})</span></span>
-              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+              <div class="row">
+                <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+                <button type="button" class="danger" onclick="askDeleteRow('KOMEN', ${rowNum}, 'komentar')">Hapus Sheet</button>
+                ${commentId ? `<button type="button" class="danger" onclick="askDeleteCommentFb('${escapeHtml(commentId)}', ${rowNum})">Hapus di FB</button>` : ""}
+              </div>
             </div>
             <div class="msg-bubble">${escapeHtml(commentText)}</div>
-            ${isDone
-              ? `<div class="replied-box"><b>Balasan Anda:</b> ${escapeHtml(replyText)}</div>`
-              : `<div class="row">${chipsHtml}</div>
-                 <div class="reply-controls">
-                   <input id="${inputId}" type="text" placeholder="Tulis balasan komentar..." />
-                   <button class="primary" onclick="sendCommentReply('${escapeHtml(commentId)}', '${inputId}')">Balas</button>
-                 </div>`
-            }
+            ${isDone ? `<div class="replied-box" style="margin-bottom:8px"><b>Balasan Terkirim:</b> ${escapeHtml(replyText)}</div>` : ""}
+            <div class="row">${chipsHtml}</div>
+            <div class="reply-controls">
+              <input id="${inputId}" type="text" placeholder="${isDone ? 'Tulis balasan tambahan...' : 'Tulis balasan komentar...'}" />
+              <button class="primary" onclick="sendCommentReply('${escapeHtml(commentId)}', '${inputId}')">${isDone ? 'Balas Lagi' : 'Balas'}</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1033,6 +1461,7 @@
         const messageText = item["Incoming Message"] || "";
         const replyText = item["Reply Message"] || "";
         const psid = String(item["Sender ID"] || "").replace(/^'/, "").trim();
+        const rowNum = Number(item._row);
         const isDone = status === "DIBALAS";
         const chipsHtml = QUICK_REPLIES.map(q =>
           `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
@@ -1042,17 +1471,18 @@
           <div class="feed-item">
             <div class="feed-head">
               <span class="sender">${escapeHtml(senderName)} <span class="sub">• PSID: ${escapeHtml(psid)} (${escapeHtml(timestamp)})</span></span>
-              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+              <div class="row">
+                <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+                <button type="button" class="danger" onclick="askDeleteRow('INBOX', ${rowNum}, 'DM')">Hapus</button>
+              </div>
             </div>
             <div class="msg-bubble">${escapeHtml(messageText)}</div>
-            ${isDone
-              ? `<div class="replied-box"><b>Balasan DM Anda:</b> ${escapeHtml(replyText)}</div>`
-              : `<div class="row">${chipsHtml}</div>
-                 <div class="reply-controls">
-                   <input id="${inputId}" type="text" placeholder="Tulis balasan DM Messenger..." />
-                   <button class="primary" onclick="sendDmReply('${escapeHtml(psid)}', '${inputId}')">Kirim DM</button>
-                 </div>`
-            }
+            ${isDone ? `<div class="replied-box" style="margin-bottom:8px"><b>Balasan DM Terkirim:</b> ${escapeHtml(replyText)}</div>` : ""}
+            <div class="row">${chipsHtml}</div>
+            <div class="reply-controls">
+              <input id="${inputId}" type="text" placeholder="${isDone ? 'Kirim pesan DM lanjutan...' : 'Tulis balasan DM Messenger...'}" />
+              <button class="primary" onclick="sendDmReply('${escapeHtml(psid)}', '${inputId}')">${isDone ? 'Kirim Lagi' : 'Kirim DM'}</button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1064,20 +1494,53 @@
         box.innerHTML = `<div class="sub">Tidak ada draf balasan yang menunggu persetujuan.</div>`;
         return;
       }
-      box.innerHTML = items.map(item => `
-        <div class="feed-item">
-          <div class="feed-head">
-            <span class="sender">[${escapeHtml(item.Jenis)}] ${escapeHtml(item["Target Nama"])}</span>
-            <span class="badge warn">${escapeHtml(item.Status)}</span>
+      box.innerHTML = items.map((item, idx) => {
+        const draftId = `queue-draft-${idx}`;
+        const rowNum = Number(item._row);
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">[${escapeHtml(item.Jenis)}] ${escapeHtml(item["Target Nama"])}</span>
+              <div class="row">
+                <span class="badge warn">${escapeHtml(item.Status)}</span>
+                <button type="button" class="danger" onclick="askDeleteRow('ANTREAN', ${rowNum}, 'antrean')">Hapus</button>
+              </div>
+            </div>
+            <div class="msg-bubble"><b>Pesan Masuk:</b> ${escapeHtml(item["Isi Asli"])}</div>
+            <label for="${draftId}" style="margin-top:0">Draf Balasan (bisa diedit sebelum kirim):</label>
+            <textarea id="${draftId}" style="min-height:64px; margin-bottom:8px">${escapeHtml(item["Draf Balasan"])}</textarea>
+            <div class="row">
+              <button class="primary" onclick="approveQueue(${rowNum}, '${draftId}')">Setujui & Kirim</button>
+              <button class="ghost" onclick="rejectQueue(${rowNum})">Tolak</button>
+            </div>
           </div>
-          <div class="msg-bubble"><b>Pesan Masuk:</b> ${escapeHtml(item["Isi Asli"])}</div>
-          <div class="replied-box" style="margin-bottom:8px"><b>Saran Balasan:</b> ${escapeHtml(item["Draf Balasan"])}</div>
-          <div class="row">
-            <button class="primary" onclick="approveQueue(${Number(item._row)})">Setujui & Kirim</button>
-            <button class="ghost" onclick="rejectQueue(${Number(item._row)})">Tolak</button>
+        `;
+      }).join("");
+    }
+
+    function renderSchedules(items) {
+      const box = document.getElementById("jadwalList");
+      if (!box) return;
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada jadwal postingan.</div>`;
+        return;
+      }
+      box.innerHTML = items.slice().reverse().map(item => {
+        const rowNum = Number(item._row);
+        const status = item.Status || "MENUNGGU";
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">Jadwal: ${escapeHtml(item["Jadwal Waktu"] || "-")}</span>
+              <div class="row">
+                <span class="badge ${status === 'TERKIRIM' ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+                <button type="button" class="danger" onclick="askDeleteRow('JADWAL', ${rowNum}, 'jadwal')">Hapus</button>
+              </div>
+            </div>
+            <div class="msg-bubble">${escapeHtml(item.Caption || "[Media]")}</div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderPosts(items) {
@@ -1091,11 +1554,17 @@
         const status = item.Status || "SUKSES";
         const caption = item.Caption || "[Media tanpa caption]";
         const mediaUrl = item["Media URL"] || "";
+        const postId = item["Post ID"] || "";
+        const rowNum = Number(item._row);
         return `
           <div class="feed-item">
             <div class="feed-head">
               <span class="sender">FB Page • <span class="sub">${escapeHtml(timestamp)}</span></span>
-              <span class="badge ${status === 'SUKSES' ? 'online' : 'err'}">${escapeHtml(status)}</span>
+              <div class="row">
+                <span class="badge ${status === 'SUKSES' ? 'online' : 'err'}">${escapeHtml(status)}</span>
+                <button type="button" class="danger" onclick="askDeleteRow('POSTING', ${rowNum}, 'riwayat posting')">Hapus Sheet</button>
+                ${postId ? `<button type="button" class="danger" onclick="askDeletePostFb('${escapeHtml(postId)}', ${rowNum})">Hapus di FB</button>` : ""}
+              </div>
             </div>
             <div class="msg-bubble">${escapeHtml(caption)}</div>
             ${mediaUrl ? `<div class="sub">Media: ${escapeHtml(mediaUrl)}</div>` : ""}
