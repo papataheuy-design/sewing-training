@@ -1585,6 +1585,96 @@
       }).join("");
     }
 
+    let pendingConfirmAction = null;
+
+    function openConfirm(text, onYes) {
+      pendingConfirmAction = onYes;
+      document.getElementById("confirmText").textContent = text;
+      document.getElementById("confirmModal").classList.add("show");
+      const yesBtn = document.getElementById("confirmYesBtn");
+      yesBtn.onclick = async () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === "function") await fn();
+      };
+    }
+
+    function closeConfirm() {
+      pendingConfirmAction = null;
+      document.getElementById("confirmModal").classList.remove("show");
+    }
+
+    function setLoading(show, text = "Memproses permintaan ke server...") {
+      const bar = document.getElementById("globalLoading");
+      const label = document.getElementById("loadingText");
+      if (label) label.textContent = text;
+      if (bar) bar.classList.toggle("show", Boolean(show));
+    }
+
+    function showToast(id, msg, ok = true) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "toast show " + (ok ? "ok" : "err");
+    }
+
+    function updateModeUI(mode) {
+      const clean = String(mode || "SEMI").toUpperCase();
+      const lbl = document.getElementById("activeModeLabel");
+      if (lbl) lbl.textContent = clean;
+      ["MANUAL", "SEMI", "AUTO"].forEach(m => {
+        const btn = document.getElementById("mode-" + m);
+        if (btn) btn.classList.toggle("active", m === clean);
+      });
+    }
+
+    function openTab(tabName) {
+      const tabs = ["post", "komen", "inbox", "antrean", "riwayat", "template"];
+      tabs.forEach(t => {
+        const panel = document.getElementById("panel-" + t);
+        const btn = document.getElementById("btn-" + t);
+        if (panel) panel.style.display = t === tabName ? "" : "none";
+        if (btn) btn.classList.toggle("active", t === tabName);
+      });
+      if (tabName === "template" && urlInput.value.trim()) loadTemplates();
+      if (tabName === "riwayat" && urlInput.value.trim()) loadAnalytics();
+    }
+
+    function applyCaptionTemplate(type) {
+      const cap = document.getElementById("caption");
+      if (!cap) return;
+      if (type === "promo") {
+        cap.value = "Promo Kelas Menjahit! Belajar dari dasar sampai mahir dengan bimbingan praktik langsung. DM 'MINAT' untuk info biaya & slot.";
+      } else if (type === "jadwal") {
+        cap.value = "Jadwal Batch Terbaru sudah dibuka! Sesi pagi & siang (Senin–Sabtu). Ketik 'JADWAL' di komentar atau DM untuk detail.";
+      } else if (type === "karya") {
+        cap.value = "Hasil jahitan peserta kelas! Rapi, presisi, dan siap dipakai. Mau bisa bikin karya seperti ini? DM 'DAFTAR'.";
+      }
+    }
+
+    async function apiPost(payload, loadingLabel = "Memproses permintaan ke server...") {
+      const url = (urlInput.value || localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (!url) throw new Error("URL Web App Google Apps Script belum diisi.");
+      setLoading(true, loadingLabel);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (e) {
+          throw new Error("Respons bukan JSON valid (cek deployment Web App: Anyone with access).");
+        }
+        return data;
+      } finally {
+        setLoading(false);
+      }
+    }
+
     if (urlInput.value.trim()) {
       loadDashboard();
     }
