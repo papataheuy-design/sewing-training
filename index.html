@@ -1,545 +1,1112 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sewing Training Studio — v8 FINAL</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#090d16">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon.svg">
-<link rel="icon" href="icon.svg">
-<style>
-  :root {
-    --bg: #090d16;
-    --surface: #111726;
-    --surface-2: #172035;
-    --border: #232f4b;
-    --text: #eef2fa;
-    --muted: #8b9bb4;
-    --blue: #3b82f6;
-    --green: #10b981;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --radius: 12px;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, sans-serif;
-    font-size: 13.5px;
-    line-height: 1.45;
-    padding-bottom: 32px;
-  }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sewing Training Studio — FB, Komen, DM & Robot Control</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    margin-bottom: 10px;
-  }
-  .header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-  }
-  h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; display: flex; align-items: center; gap: 6px; }
-  h2 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; color: #fff; }
-  .hint, .small { font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 8px; }
-  .hint-inline { font-size: 11px; color: var(--muted); }
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
 
-  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.5;
+    }
 
-  label { font-size: 11.5px; font-weight: 600; color: #cbd5e1; display: block; margin-bottom: 3px; }
-  input, textarea, select {
-    width: 100%;
-    background: #0a0f1d;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 10px;
-    font-size: 12.5px;
-    font-family: inherit;
-    transition: border-color .15s;
-  }
-  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--blue); }
-  textarea { min-height: 90px; resize: vertical; }
-  textarea.dm-reply { min-height: 48px; margin-top: 6px; }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
 
-  button {
-    border: 0;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    transition: opacity .15s, transform .1s;
-    font-family: inherit;
-  }
-  button:active { transform: scale(0.98); }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-blue { background: var(--blue); color: #fff; }
-  .btn-green { background: var(--green); color: #032219; }
-  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-  .btn-ghost { background: var(--surface-2); color: #cbd5e1; }
-  .btn-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.5);
+    }
 
-  .btn-red2 {
-    padding: 4px 8px;
-    font-size: 11px;
-    border-radius: 6px;
-    background: rgba(239, 68, 68, 0.12);
-    color: #fca5a5;
-    border: 1px solid rgba(239, 68, 68, 0.25);
-  }
-  .btn-red {
-    padding: 4px 8px;
-    font-size: 11px;
-    border-radius: 6px;
-    background: rgba(239, 68, 68, 0.85);
-    color: #fff;
-  }
-  .btn-red2:hover { background: rgba(239, 68, 68, 0.22); }
-  .btn-red:hover { background: #dc2626; }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  .chip {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 3px 9px;
-    font-size: 11px;
-    color: #cbd5e1;
-  }
-  .chip:hover { border-color: var(--blue); color: #fff; }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
 
-  .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  .ok { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
-  .bad { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-  .pill { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: #93c5fd; font-weight: 600; }
-  .pill.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-  .pill.ok2 { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
 
-  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 10px; }
-  @media(max-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  @media(max-width: 480px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  .stat {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-  }
-  .stat small { font-size: 11px; color: var(--muted); display: block; }
-  .stat b { font-size: 20px; display: block; margin-top: 2px; color: #fff; }
+    .sub {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
 
-  .tabs {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 10px;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 7px 12px;
-    border-radius: 8px;
-    white-space: nowrap;
-    font-size: 12px;
-    flex-shrink: 0;
-  }
-  .tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
 
-  .err, .okmsg {
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 12px;
-    margin-top: 8px;
-    display: none;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .err { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-  .okmsg { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge.online {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
 
-  .list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-  .item {
-    background: #0d1322;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    word-break: break-word;
-  }
-  .dm-conv {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    background: #0d1322;
-  }
-  .dm-msg {
-    padding: 6px 10px;
-    border-radius: 8px;
-    margin: 5px 0;
-    background: var(--surface-2);
-    font-size: 12.5px;
-  }
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
 
-  .modebox { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  @media(max-width: 540px) { .modebox { grid-template-columns: 1fr; } }
-  .modebox button { justify-content: center; border: 1px solid var(--border); }
-  .modebox button.sel { border-color: var(--green); background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .badge.err {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
 
-  .kpi { background: #0d1322; border: 1px solid var(--border); border-radius: 8px; padding: 10px; flex: 1; min-width: 90px; }
-  .kpi small { font-size: 11px; color: var(--muted); display: block; }
-  .kpi b { font-size: 18px; color: #fff; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
 
-  .installbar {
-    display: none;
-    gap: 8px;
-    align-items: center;
-    background: rgba(16, 185, 129, 0.12);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    border-radius: 10px;
-    padding: 8px 12px;
-    margin-bottom: 10px;
-    font-size: 12px;
-  }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
 
-  #loader {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 8, 17, 0.82);
-    backdrop-filter: blur(2px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-  }
-  #loader.show { display: flex; }
-  .loadbox {
-    background: var(--surface);
-    border: 1px solid var(--blue);
-    border-radius: 14px;
-    padding: 18px 22px;
-    text-align: center;
-    width: 280px;
-  }
-  .spinner {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 3px solid var(--border);
-    border-top-color: var(--blue);
-    margin: 0 auto 10px;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .bar { height: 5px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 10px; }
-  .bar i { display: block; height: 100%; width: 45%; background: var(--blue); border-radius: 999px; animation: slide 1s ease-in-out infinite; }
-  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-</style>
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090e1a;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #022c22;
+    }
+
+    button.warn {
+      background: var(--amber);
+      color: #1f1300;
+    }
+
+    button.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.chip {
+      padding: 6px 10px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mode-btn {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--primary);
+      color: #6ee7b7;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .nav-tabs button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 6px;
+      font-size: 12.5px;
+    }
+
+    .nav-tabs button.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .feed-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .feed-item {
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sender {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .msg-bubble {
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .replied-box {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #a7f3d0;
+      border-radius: 6px;
+    }
+
+    .reply-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .reply-controls input {
+      flex: 1;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      display: none;
+      word-break: break-word;
+    }
+
+    .toast.show { display: block; }
+    .toast.ok { border-color: var(--primary); color: #6ee7b7; }
+    .toast.err { border-color: var(--danger); color: #fca5a5; }
+
+    @media (max-width: 640px) {
+      .nav-tabs { grid-template-columns: repeat(2, 1fr); }
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-
-<div id="loader">
-  <div class="loadbox">
-    <div class="spinner"></div>
-    <b id="loadText" style="font-size:13.5px">Memuat...</b>
-    <div class="hint-inline" id="loadSub" style="display:block;margin-top:3px">Berjalan 0 detik...</div>
-    <div class="bar"><i></i></div>
-  </div>
-</div>
-
-<div class="wrap">
-  <div id="installBar" class="installbar">
-    <span style="flex:1">📱 Pasang aplikasi ke layar utama HP agar lebih praktis dibuka.</span>
-    <button class="btn-green" id="installBtn">Install</button>
-    <button class="btn-ghost" onclick="document.getElementById('installBar').style.display='none'">Tutup</button>
-  </div>
-
-  <div class="card">
-    <div class="header-top">
-      <div>
-        <h1>🧵 Sewing Training Studio <span class="pill">v8 FINAL</span></h1>
-        <span class="hint" style="margin-bottom:0">Kelola postingan, komentar &amp; DM Facebook Page langsung dari Google Sheet.</span>
+  <div class="container">
+    <!-- HEADER & KONEKSI -->
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <h1>Sewing Training Studio</h1>
+          <p class="sub">Kelola postingan, komentar & DM Facebook Page langsung dari Google Sheet</p>
+        </div>
+        <span id="connBadge" class="badge">Belum Terhubung</span>
       </div>
+
+      <label for="scriptUrl">URL Web App Google Apps Script (<code>.../exec</code>)</label>
       <div class="row">
-        <span id="scrapeBadge" class="pill warn" style="display:none">⏳ Menarik data...</span>
-        <button class="btn-ghost" id="installBtn2" style="display:none">📱 Install</button>
-        <span id="statusBadge" class="badge bad">Koneksi Gagal</span>
+        <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
+        <button onclick="saveAndSync()">Simpan & Sinkronkan</button>
+        <button class="ghost" onclick="runSetupSheet()">Setup Tab Sheet</button>
+        <button class="ghost" onclick="runResetDashboard()">Reset</button>
+      </div>
+      <div id="globalToast" class="toast"></div>
+    </div>
+
+    <!-- KONTROL MODE ROBOT -->
+    <div class="card">
+      <div class="header-top">
+        <div>
+          <h2 style="margin:0">Kontrol Mode Robot</h2>
+          <p class="sub">Mode aktif: <b id="activeModeLabel">SEMI</b></p>
+        </div>
+        <button class="warn" onclick="runAutomationNow()">Jalankan Otomatisasi Sekarang</button>
+      </div>
+      <div class="mode-grid">
+        <button id="mode-MANUAL" class="mode-btn" onclick="changeRobotMode('MANUAL')">MANUAL (Balas Sendiri)</button>
+        <button id="mode-SEMI" class="mode-btn active" onclick="changeRobotMode('SEMI')">SEMI (Siapkan Draf)</button>
+        <button id="mode-AUTO" class="mode-btn" onclick="changeRobotMode('AUTO')">AUTO (Balas Otomatis)</button>
       </div>
     </div>
 
-    <label for="gasUrl">URL Web App Google Apps Script (.../exec)</label>
-    <span class="hint">Tempel link hasil Deploy v8-FINAL di bawah ini lalu klik Simpan &amp; Sinkronkan.</span>
-    <div class="row">
-      <input id="gasUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:220px">
-      <button class="btn-blue" onclick="simpanSinkron()">💾 Simpan &amp; Sinkronkan</button>
-      <button class="btn-dark" onclick="setupSheet()" title="Buat tab &amp; kolom otomatis di Google Sheet">⚙️ Setup Sheet</button>
-      <button class="btn-amber" onclick="resetDashboard()" title="Hapus cache URL &amp; perbaiki antrean error">🔄 Reset</button>
-    </div>
-    <div id="errBox" class="err"></div>
-    <div id="okBox" class="okmsg"></div>
-  </div>
-
-  <div class="card">
-    <div class="row-between" style="margin-bottom:6px">
-      <div>
-        <h2>🤖 Kontrol Mode Robot</h2>
-        <span class="hint" style="margin-bottom:0">Pilih cara robot merespons komentar &amp; DM yang masuk.</span>
+    <!-- STATISTIK RINGKAS -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Post FB</div>
+        <div class="stat-val" id="statPosts">0</div>
       </div>
-      <span class="pill" id="modeInfo">Mode: -</span>
-    </div>
-    <div class="modebox">
-      <button id="modeMANUAL" class="btn-ghost" onclick="setMode('MANUAL')">🖐️ MANUAL <span class="hint-inline">(Balas sendiri)</span></button>
-      <button id="modeSEMI" class="btn-ghost" onclick="setMode('SEMI')">🤖 SEMI <span class="hint-inline">(Siapkan draf)</span></button>
-      <button id="modeAUTO" class="btn-ghost" onclick="setMode('AUTO')">⚡ AUTO <span class="hint-inline">(Balas otomatis)</span></button>
-    </div>
-    <div class="row-between" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
-      <span class="hint-inline">💡 <b>SEMI</b> paling aman: robot membuat draf balasan, Anda tinggal menyetujui di tab Antrean.</span>
-      <button class="btn-amber" onclick="jalankanOtomatisasi()">▶️ Jalankan Sekarang</button>
-    </div>
-  </div>
-
-  <div class="grid">
-    <div class="stat"><small>Total Post FB</small><b id="totalPosts">0</b></div>
-    <div class="stat"><small>Komen Belum Dibalas</small><b id="komenBelum">0</b></div>
-    <div class="stat"><small>DM Belum Dibalas</small><b id="dmBelum">0</b></div>
-    <div class="stat"><small>Lead Baru (7 Hari)</small><b id="leadBaru">0</b></div>
-    <div class="stat"><small>Antrean Draf</small><b id="antreanCount">0</b></div>
-    <div class="stat"><small>Platform</small><b style="font-size:14px;color:#60a5fa;margin-top:6px">FB Page + DM</b></div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" id="tab1" onclick="showTab(1)">✍️ Buat Post</button>
-    <button class="tab" id="tab2" onclick="showTab(2)">💬 Komen (<span id="komenCount">0</span>)</button>
-    <button class="tab" id="tab3" onclick="showTab(3)">📩 DM Inbox (<span id="dmCount">0</span>)</button>
-    <button class="tab" id="tab4" onclick="showTab(4)">🗂️ Riwayat Post</button>
-    <button class="tab" id="tab5" onclick="showTab(5)">📊 Analisa</button>
-    <button class="tab" id="tab6" onclick="showTab(6)">✅ Antrean (<span id="antreanTabCount">0</span>)</button>
-  </div>
-
-  <div id="panel1" class="card">
-    <h2>Buat &amp; Jadwalkan Postingan Facebook</h2>
-    <span class="hint">Gunakan template cepat di bawah atau tulis caption sendiri untuk dipublikasikan ke halaman.</span>
-    <div class="row" style="margin-bottom:8px">
-      <button class="chip" onclick="isiTemplate('promo')">+ Template Promo</button>
-      <button class="chip" onclick="isiTemplate('jadwal')">+ Template Jadwal</button>
-      <button class="chip" onclick="isiTemplate('hasil')">+ Template Hasil Karya</button>
-    </div>
-
-    <label for="caption">Caption Konten</label>
-    <textarea id="caption" placeholder="Tulis info kursus menjahit, jadwal kelas, atau promo di sini..."></textarea>
-
-    <div class="row" style="margin-top:8px">
-      <div style="flex:1;min-width:140px">
-        <label for="mediaType">Jenis Media</label>
-        <select id="mediaType">
-          <option value="image">Foto (Link Publik)</option>
-          <option value="video">Video (Link Publik)</option>
-          <option value="text">Teks Saja</option>
-        </select>
+      <div class="stat-box">
+        <div class="stat-label">Komen Belum Dibalas</div>
+        <div class="stat-val" id="statKomen">0</div>
       </div>
-      <div style="flex:2;min-width:200px">
-        <label for="mediaUrl">Link URL Foto / Video <span class="hint-inline">(Opsional)</span></label>
-        <input id="mediaUrl" placeholder="https://... (kosongkan jika teks saja)">
+      <div class="stat-box">
+        <div class="stat-label">DM Belum Dibalas</div>
+        <div class="stat-val" id="statInbox">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Antrean Draf SEMI</div>
+        <div class="stat-val" id="statAntrean">0</div>
       </div>
     </div>
 
-    <div class="row" style="margin-top:8px">
-      <div style="flex:1;min-width:180px">
-        <label for="jadwalPost">Jadwalkan Waktu Post <span class="hint-inline">(Berjalan di server, HP boleh mati)</span></label>
-        <input type="datetime-local" id="jadwalPost">
-      </div>
-      <div style="flex:1;min-width:160px">
-        <label for="jadwalUlang">Pengulangan Otomatis</label>
-        <select id="jadwalUlang">
-          <option value="">Sekali saja</option>
-          <option value="daily">Setiap hari (jam sama)</option>
-          <option value="weekly">Setiap minggu (jam sama)</option>
-        </select>
-      </div>
+    <!-- NAVIGASI UTAMA -->
+    <div class="nav-tabs">
+      <button id="btn-post" class="active" onclick="openTab('post')">1. Posting FB</button>
+      <button id="btn-komen" onclick="openTab('komen')">2. Komen (<span id="tabKomenCount">0</span>)</button>
+      <button id="btn-inbox" onclick="openTab('inbox')">3. DM Inbox (<span id="tabInboxCount">0</span>)</button>
+      <button id="btn-antrean" onclick="openTab('antrean')">4. Antrean (<span id="tabAntreanCount">0</span>)</button>
+      <button id="btn-riwayat" onclick="openTab('riwayat')">5. Riwayat & Analisa</button>
+      <button id="btn-template" onclick="openTab('template')">6. Atur Balasan</button>
     </div>
 
-    <div class="row" style="margin-top:12px">
-      <button class="btn-green" onclick="postingFB()">🚀 Publikasikan Sekarang</button>
-      <button class="btn-blue" onclick="jadwalkanPostServer()">⏰ Simpan Jadwal</button>
-    </div>
-
-    <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border)">
-      <label>Antrean Jadwal Postingan</label>
-      <div id="jadwalList" class="list"></div>
-    </div>
-  </div>
-
-  <div id="panel2" class="card" style="display:none">
-    <div class="row-between">
-      <div>
-        <h2>Daftar Komentar Facebook</h2>
-        <span class="hint">Balas komentar pengunjung atau bersihkan komentar lama dari catatan Sheet.</span>
+    <!-- PANEL 1: POSTING FACEBOOK & JADWAL -->
+    <div id="panel-post" class="card">
+      <h2>Buat Postingan Facebook Page</h2>
+      <div class="row" style="margin-bottom:6px">
+        <button class="chip" onclick="applyCaptionTemplate('promo')">+ Template Promo Kelas</button>
+        <button class="chip" onclick="applyCaptionTemplate('jadwal')">+ Template Jadwal Batch</button>
+        <button class="chip" onclick="applyCaptionTemplate('karya')">+ Template Hasil Jahitan</button>
       </div>
+
+      <label for="caption">Caption Konten</label>
+      <textarea id="caption" placeholder="Tulis info kursus menjahit, jadwal kelas, atau promo di sini..."></textarea>
+
       <div class="row">
-        <button class="btn-blue" onclick="muatKomen()">🔄 Muat Ulang</button>
-        <button class="btn-red2" onclick="hapusSudahDibalas('KOMEN')" title="Hapus baris yang sudah dibalas di Sheet">🗑️ Hapus Dibalas</button>
-        <button class="btn-red" onclick="hapusSemuaTab('KOMEN')" title="Kosongkan semua data komen di Sheet">🗑️ Kosongkan</button>
+        <div style="flex:1; min-width:160px">
+          <label for="mediaType">Jenis Media</label>
+          <select id="mediaType">
+            <option value="image">Foto (URL Publik)</option>
+            <option value="video">Video (URL Publik)</option>
+          </select>
+        </div>
+        <div style="flex:2; min-width:220px">
+          <label for="mediaUrl">URL Foto / Video (Opsional)</label>
+          <input id="mediaUrl" type="url" placeholder="https://... (kosongkan jika teks saja)" />
+        </div>
       </div>
-    </div>
-    <div class="row" style="margin-top:4px">
-      <input id="komenSearch" placeholder="🔍 Cari nama pengirim atau isi komentar..." oninput="renderKomen()" style="flex:2;min-width:180px">
-      <select id="komenFilter" onchange="renderKomen()" style="flex:1;min-width:130px">
-        <option value="">Semua Status</option>
-        <option value="BELUM DIBALAS">Belum Dibalas</option>
-        <option value="DIBALAS">Sudah Dibalas</option>
-      </select>
-    </div>
-    <div id="komenList" class="list"></div>
-  </div>
 
-  <div id="panel3" class="card" style="display:none">
-    <div class="row-between">
-      <div>
-        <h2>Pesan Masuk (DM Inbox)</h2>
-        <span class="hint">Pesan dikelompokkan per pengirim (menggunakan PSID angka agar pengiriman selalu valid).</span>
-      </div>
       <div class="row">
-        <button class="btn-blue" onclick="muatInbox()">🔄 Muat Ulang</button>
-        <button class="btn-ghost" onclick="balasSemuaBelum()" title="Kirim template jadwal ke semua DM yang belum dibalas">⚡ Balas Cepat Semua</button>
-        <button class="btn-red2" onclick="hapusSudahDibalas('INBOX')">🗑️ Hapus Dibalas</button>
-        <button class="btn-red" onclick="hapusSemuaTab('INBOX')">🗑️ Kosongkan</button>
+        <div style="flex:1; min-width:200px">
+          <label for="scheduleTime">Jadwal Terbit (Opsional — isi jika ingin dijadwalkan)</label>
+          <input id="scheduleTime" type="datetime-local" />
+        </div>
       </div>
+
+      <div class="row" style="margin-top:14px">
+        <button id="btnSendPost" class="primary" onclick="publishPost()">Publikasikan Sekarang</button>
+        <button id="btnSchedulePost" class="ghost" onclick="scheduleNewPost()">Simpan ke Jadwal</button>
+      </div>
+      <div id="postToast" class="toast"></div>
     </div>
-    <div class="row" style="margin-top:4px">
-      <input id="dmSearch" placeholder="🔍 Cari nama pengirim atau isi pesan..." oninput="renderInbox()" style="flex:2;min-width:180px">
-      <select id="dmFilter" onchange="renderInbox()" style="flex:1;min-width:130px">
-        <option value="">Semua DM</option>
-        <option value="BELUM DIBALAS">Belum Dibalas Saja</option>
-        <option value="DIBALAS">Sudah Dibalas</option>
-      </select>
+
+    <!-- PANEL 2: KOMENTAR FACEBOOK -->
+    <div id="panel-komen" class="card" style="display:none">
+      <div class="header-top">
+        <h2>Komentar Masuk Facebook</h2>
+        <button id="btnSyncKomen" onclick="syncComments()">Tarik Komen Terbaru</button>
+      </div>
+      <p class="sub">Balasan otomatis terkirim ke Facebook dan tercatat di tab <b>KOMEN</b>.</p>
+      <div id="komenList" class="feed-list"></div>
     </div>
-    <div id="inboxList" class="list"></div>
+
+    <!-- PANEL 3: DM / INBOX MESSENGER -->
+    <div id="panel-inbox" class="card" style="display:none">
+      <div class="header-top">
+        <h2>DM / Inbox Messenger</h2>
+        <button id="btnSyncInbox" onclick="syncInbox()">Tarik DM Terbaru</button>
+      </div>
+      <p class="sub">Catatan: Facebook Messenger hanya mengizinkan balas DM dalam <b>24 jam</b> sejak pesan masuk.</p>
+      <div id="inboxList" class="feed-list"></div>
+    </div>
+
+    <!-- PANEL 4: ANTREAN SEMI-OTOMATIS -->
+    <div id="panel-antrean" class="card" style="display:none">
+      <div class="header-top">
+        <h2>Antrean Draf Balasan (Mode SEMI)</h2>
+        <button class="ghost" onclick="loadDashboard()">Refresh Antrean</button>
+      </div>
+      <p class="sub">Setujui draf balasan yang disiapkan robot sebelum dikirim ke user.</p>
+      <div id="antreanList" class="feed-list"></div>
+    </div>
+
+    <!-- PANEL 5: RIWAYAT & ANALISA -->
+    <div id="panel-riwayat" class="card" style="display:none">
+      <div class="header-top">
+        <h2>Analisa Minat & Riwayat Posting</h2>
+        <button class="ghost" onclick="loadAnalytics()">Hitung Analisa</button>
+      </div>
+      <div id="analisaBox" class="msg-bubble" style="margin-top:10px">Klik <b>Hitung Analisa</b> untuk melihat topik terbanyak (Harga / Jadwal / Daftar).</div>
+      <div id="riwayatList" class="feed-list"></div>
+    </div>
+
+    <!-- PANEL 6: ATUR KATA KUNCI & TEMPLATE BALASAN -->
+    <div id="panel-template" class="card" style="display:none">
+      <div class="header-top">
+        <h2>Atur Kata Kunci & Isi Balasan Otomatis (DM & Komen)</h2>
+        <button class="ghost" onclick="loadTemplates()">Muat Ulang</button>
+      </div>
+      <p class="sub">Ubah kata kunci pemicu (pisahkan dengan koma) dan isi kalimat balasannya untuk <b>DM Inbox</b> maupun <b>Komentar</b>. Perubahan tersimpan di tab <b>SETTING</b> Google Sheet.</p>
+
+      <h3 style="margin:14px 0 6px; font-size:14px; color:#6ee7b7">A. Pengaturan Balasan Otomatis DM / Inbox</h3>
+
+      <div class="feed-item">
+        <div class="sender">1. DM — Minat / Pendaftaran</div>
+        <label for="kw-daftar">Kata Kunci Pemicu (contoh: minat, daftar, gabung, ikut)</label>
+        <input id="kw-daftar" type="text" placeholder="minat,daftar,gabung,ikut,mau" />
+        <label for="tpl-daftar">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-daftar" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">2. DM — Harga / Biaya</div>
+        <label for="kw-harga">Kata Kunci Pemicu</label>
+        <input id="kw-harga" type="text" placeholder="harga,biaya,berapa,tarif" />
+        <label for="tpl-harga">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-harga" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">3. DM — Jadwal / Waktu Kelas</div>
+        <label for="kw-jadwal">Kata Kunci Pemicu</label>
+        <input id="kw-jadwal" type="text" placeholder="jadwal,kapan,batch,jam,hari" />
+        <label for="tpl-jadwal">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-jadwal" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">4. DM — Hasil / Karya Jahitan</div>
+        <label for="kw-hasil">Kata Kunci Pemicu</label>
+        <input id="kw-hasil" type="text" placeholder="hasil,karya,contoh,jahitan" />
+        <label for="tpl-hasil">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-hasil" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">5. DM — Balasan Umum (Default)</div>
+        <label for="tpl-default">Isi Balasan Default DM</label>
+        <textarea id="tpl-default" style="min-height:68px"></textarea>
+      </div>
+
+      <h3 style="margin:18px 0 6px; font-size:14px; color:#93c5fd">B. Pengaturan Balasan Otomatis Komentar Postingan</h3>
+
+      <div class="feed-item">
+        <div class="sender">1. Komen — Minat / Pendaftaran</div>
+        <label for="kkw-daftar">Kata Kunci Pemicu Komen</label>
+        <input id="kkw-daftar" type="text" placeholder="minat,daftar,gabung,ikut,mau" />
+        <label for="ktpl-daftar">Isi Balasan Otomatis Komen</label>
+        <textarea id="ktpl-daftar" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">2. Komen — Harga / Biaya</div>
+        <label for="kkw-harga">Kata Kunci Pemicu Komen</label>
+        <input id="kkw-harga" type="text" placeholder="harga,biaya,berapa,tarif,info" />
+        <label for="ktpl-harga">Isi Balasan Otomatis Komen</label>
+        <textarea id="ktpl-harga" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">3. Komen — Jadwal / Waktu Kelas</div>
+        <label for="kkw-jadwal">Kata Kunci Pemicu Komen</label>
+        <input id="kkw-jadwal" type="text" placeholder="jadwal,kapan,batch,jam,hari" />
+        <label for="ktpl-jadwal">Isi Balasan Otomatis Komen</label>
+        <textarea id="ktpl-jadwal" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">4. Komen — Hasil / Karya Jahitan</div>
+        <label for="kkw-hasil">Kata Kunci Pemicu Komen</label>
+        <input id="kkw-hasil" type="text" placeholder="hasil,karya,contoh,jahitan,bagus" />
+        <label for="ktpl-hasil">Isi Balasan Otomatis Komen</label>
+        <textarea id="ktpl-hasil" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">5. Komen — Balasan Umum (Default)</div>
+        <label for="ktpl-default">Isi Balasan Default Komen</label>
+        <textarea id="ktpl-default" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button id="btnSaveTpl" class="primary" onclick="saveTemplates()">Simpan Semua Pengaturan ke Sheet</button>
+      </div>
+      <div id="tplToast" class="toast"></div>
+    </div>
   </div>
 
-  <div id="panel4" class="card" style="display:none">
-    <div class="row-between">
-      <div>
-        <h2>Riwayat Postingan (10 Terbaru)</h2>
-        <span class="hint">Menghapus riwayat hanya menghapus catatan di Google Sheet, kecuali Anda memilih "Hapus dari FB".</span>
-      </div>
-      <button class="btn-red2" onclick="hapusSemuaTab('POSTING')">🗑️ Bersihkan Riwayat Sheet</button>
-    </div>
-    <div id="postList" class="list"></div>
-  </div>
+  <script>
+    const STORAGE_KEY = "SEWING_TRAINING_GAS_URL";
+    const QUICK_REPLIES = [
+      { label: "Info Biaya", text: "Halo Kak! Untuk biaya kursus menjahit mulai dari paket dasar sampai mahir, detail rincian & jadwalnya bisa langsung kami kirimkan ya. Kakak minat kelas reguler atau privat?" },
+      { label: "Jadwal", text: "Halo Kak! Jadwal kelas tersedia setiap Senin–Sabtu (sesi pagi 09.00 & siang 13.00). Kakak bisa pilih hari yang paling luang." },
+      { label: "Daftar", text: "Halo Kak! Siap kami bantu daftarkan. Boleh kirim Nama Lengkap + No. WA + pilihan kelas (Pemula / Lanjutan)?" }
+    ];
 
-  <div id="panel5" class="card" style="display:none">
-    <div class="row-between">
-      <div>
-        <h2>📊 Analisa &amp; Saran Promosi</h2>
-        <span class="hint">Dihitung dari keseluruhan data Sheet untuk membaca topik paling sering ditanyakan calon peserta.</span>
-      </div>
-      <div class="row">
-        <button class="btn-blue" onclick="muatAnalisa()">🔄 Hitung Ulang</button>
-        <select id="analisaMode" onchange="renderAnalisa()" style="width:auto">
-          <option value="auto">Saran Robot (Otomatis)</option>
-          <option value="manual">Pilih Fokus Manual</option>
-        </select>
-      </div>
-    </div>
-    <div id="analisaBox" class="list"></div>
-    <div id="analisaManual" style="display:none;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
-      <label>Pilih Fokus Kampanye Promosi:</label>
-      <div class="row">
-        <button class="chip" onclick="pakaiSaranManual('HARGA')">💰 Fokus Harga</button>
-        <button class="chip" onclick="pakaiSaranManual('JADWAL')">📅 Fokus Jadwal</button>
-        <button class="chip" onclick="pakaiSaranManual('DAFTAR')">📝 Fokus Pendaftaran</button>
-        <button class="chip" onclick="pakaiSaranManual('HASIL')">✨ Fokus Hasil Karya</button>
-      </div>
-    </div>
-  </div>
+    const urlInput = document.getElementById("scriptUrl");
+    urlInput.value = localStorage.getItem(STORAGE_KEY) || "";
 
-  <div id="panel6" class="card" style="display:none">
-    <div class="row-between">
-      <div>
-        <h2>✅ Antrean Persetujuan Balasan</h2>
-        <span class="hint">Khusus mode <b>SEMI</b>. Periksa draf buatan robot sebelum dikirim ke pengguna.</span>
-      </div>
-      <div class="row">
-        <button class="btn-blue" onclick="muatAntrean()">🔄 Muat Ulang</button>
-        <button class="btn-amber" onclick="bersihkanAntreanRusak()" title="Hapus antrean yang target ID-nya tidak valid (m_...)">🧹 Bersihkan Rusak</button>
-        <button class="btn-red" onclick="hapusSemuaTab('ANTREAN')">🗑️ Kosongkan</button>
-      </div>
-    </div>
-    <div id="antreanList" class="list"></div>
-  </div>
-</div>
+    function showToast(elId, msg, isOk = true) {
+      const el = document.getElementById(elId);
+      el.textContent = msg;
+      el.className = "toast show " + (isOk ? "ok" : "err");
+    }
 
-<script>
-let GAS=localStorage.getItem('gas_url')||'';document.getElementById('gasUrl').value=GAS;
-let _loadingCount=0,_loadingStart=0,_loadingTimer=null;
-function setLoading(on,label){const l=document.getElementById('loader'),t=document.getElementById('loadText'),s=document.getElementById('loadSub'),b=document.getElementById('scrapeBadge');if(on){_loadingCount++;if(_loadingCount===1){_loadingStart=Date.now();if(t)t.textContent=label||'Memuat...';if(s)s.textContent='Berjalan 0 detik...';if(l)l.classList.add('show');if(b){b.style.display='inline-block';b.textContent='⏳ '+(label||'Memuat...');}_loadingTimer=setInterval(()=>{if(s)s.textContent='Berjalan '+Math.floor((Date.now()-_loadingStart)/1000)+' detik...';},500);}}else{_loadingCount=Math.max(0,_loadingCount-1);if(_loadingCount===0){if(l)l.classList.remove('show');if(b)b.style.display='none';clearInterval(_loadingTimer);}}}
-function showErr(m){const e=document.getElementById('errBox');e.style.display='block';e.textContent='❌ '+m;}function hideErr(){document.getElementById('errBox').style.display='none';}
-function showOk(m){const e=document.getElementById('okBox');e.style.display='block';e.textContent='✅ '+m;setTimeout(()=>e.style.display='none',5000);}
-function setBadge(ok){const b=document.getElementById('statusBadge');b.textContent=ok?'Terhubung':'Koneksi Gagal';b.className='badge '+(ok?'ok':'bad');}
-let _deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_deferredPrompt=e;document.getElementById('installBar').style.display='flex';const b2=document.getElementById('installBtn2');if(b2)b2.style.display='inline-block';});
-async function doInstall(){if(_deferredPrompt){_deferredPrompt.prompt();const r=await _deferredPrompt.userChoice;if(r.outcome==='accepted')document.getElementById('installBar').style.display='none';_deferredPrompt=null;}else{showOk('Di HP: menu ⋮ browser > "Tambahkan ke Layar Utama" / "Install aplikasi".');}}
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('installBtn');if(b)b.onclick=doInstall;const b2=document.getElementById('installBtn2');if(b2)b2.onclick=doInstall;});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});}
-const BALAS_CEPAT={jadwal:'Halo Kak 👋 Terima kasih sudah DM Sewing Training. Jadwal batch terbaru bisa Kakak cek, kuotanya terbatas ya. Mau Kakak saya bantu daftarkan untuk batch mana?',harga:'Halo Kak 👋 Terima kasih sudah menghubungi Sewing Training. Untuk info biaya & jadwal kelas, boleh Kakak tulis mau kelas pemula / lanjutan? Nanti saya kirim detail lengkapnya.',daftar:'Halo Kak 👋 Siap, saya bantu daftarkan. Boleh Kakak kirim nama lengkap + nomor WA + mau kelas pemula / lanjutan? Setelah itu saya kirim cara pembayarannya.'};
-const SARAN_PROMOSI={HARGA:'Buat 1 postingan transparan soal biaya + apa saja yang didapat, lalu pin di Page.',JADWAL:'Posting jadwal batch + hitung mundur kuota di jam ramai.',DAFTAR:'Permudah daftar: 1 postingan cara daftar 3 langkah + ajak DM.',HASIL:'Posting hasil karya peserta + testimoni.',UMUM:'Posting 3x seminggu: 1 promo, 1 hasil karya, 1 jadwal.'};
-function fmtWaktu(v){try{const d=new Date(v);if(isNaN(d))return v||'-';return d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return v||'-';}}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function findInputById(prefix,id){const target=prefix+String(id||'');return document.getElementById(target)||Array.from(document.querySelectorAll('textarea')).find(el=>el.id===target)||null;}
-async function callBackend(action,payload){const url=(document.getElementById('gasUrl').value||'').trim();if(!url)throw new Error('Isi URL Apps Script (.../exec) dulu, lalu Simpan & Sinkronkan.');const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({action},payload||{}))});const txt=await res.text();let j;try{j=JSON.parse(txt);}catch(e){throw new Error('Balasan server bukan JSON. URL salah / deployment lama / Apps Script error. Isi balasan: '+txt.slice(0,200));}if(j.version&&j.version!=='v8-FINAL')throw new Error('Backend yang jalan masih '+j.version+', bukan v8-FINAL. Deploy ulang Code.gs v8 sebagai New deployment & paste URL baru.');if(j.ok===false)throw new Error(j.error||'Gagal');return j;}
-async function withLoading(label,fn){setLoading(true,label);try{return await fn();}catch(e){showErr(e.message||String(e));throw e;}finally{setLoading(false);}}
-function renderDashboard(res){const d=res||{};hideErr();setBadge(true);document.getElementById('totalPosts').textContent=d.totalPosts??0;document.getElementById('komenBelum').textContent=d.unrepliedComments??0;document.getElementById('dmBelum').textContent=d.unrepliedInbox??0;if(d.leadBaru!==undefined)document.getElementById('leadBaru').textContent=d.leadBaru;document.getElementById('komenCount').textContent=(d.comments||[]).length;document.getElementById('dmCount').textContent=(d.inbox||[]).length;if(d.antreanMenunggu!==undefined){document.getElementById('antreanCount').textContent=d.antreanMenunggu;document.getElementById('antreanTabCount').textContent=d.antreanMenunggu;}if(d.mode)tandaiMode(d.mode);window._komen=d.comments||[];window._inbox=d.inbox||[];window._antrean=d.antrean||[];window._jadwal=d.jadwal||[];renderKomen();renderInbox();renderAntrean();renderJadwalServer();document.getElementById('postList').innerHTML=(d.posts||[]).map(p=>{const pid=p['Post ID']||p['Post ID / Link']||'';return '<div class="item"><div class="row-between"><b>'+esc(p.Caption||'(tanpa caption)')+'</b><div class="row"><button class="btn-red2" onclick="hapusItem(\'POSTING\','+p._row+')" title="Hapus catatan di Sheet saja">🗑️ Hapus</button>'+(pid?'<button class="btn-red" onclick="hapusPostFB(\''+esc(pid)+'\','+p._row+')" title="Hapus permanen dari Facebook">🗑️ Hapus FB</button>':'')+'</div></div><div class="hint-inline" style="margin-top:4px">'+esc(p.Status||'')+' • '+esc(pid)+'</div></div>';}).join('')||'<div class="small">Belum ada postingan.</div>';}
-function renderKomen(){const q=(document.getElementById('komenSearch')?.value||'').toLowerCase();const f=document.getElementById('komenFilter')?.value||'';const list=(window._komen||[]).filter(c=>{const txt=((c['Sender Name']||'')+' '+(c['Comment Text']||'')).toLowerCase();return(!q||txt.includes(q))&&(!f||String(c.Status)===f);});document.getElementById('komenList').innerHTML=list.map(c=>{const id=String(c['Comment ID']||'').trim();return '<div class="item"><div class="row-between"><div><b>'+esc(c['Sender Name']||'User')+'</b> <span class="pill '+(String(c.Status)==='DIBALAS'?'ok2':'warn')+'">'+esc(c.Status||'')+'</span></div><div class="row"><button class="btn-red2" onclick="hapusItem(\'KOMEN\','+c._row+')" title="Hapus dari Sheet">🗑️ Hapus</button>'+(id?'<button class="btn-red" onclick="hapusKomenFB(\''+esc(id)+'\','+c._row+')" title="Hapus dari Facebook">🗑️ Hapus FB</button>':'')+'</div></div><div style="margin:6px 0">'+esc(c['Comment Text']||'')+'</div><div class="hint-inline">📅 '+esc(c.Timestamp||'-')+' • Post: '+esc(c['Post ID']||'-')+'</div>'+(c['Reply Text']?'<div class="hint-inline" style="color:#6ee7b7;margin-top:2px">💬 Balasan terakhir: '+esc(c['Reply Text'])+'</div>':'')+'<div class="row" style="margin-top:6px"><button class="chip" onclick="isiBalasKomen(\''+esc(id)+'\',\'jadwal\')">Jadwal</button><button class="chip" onclick="isiBalasKomen(\''+esc(id)+'\',\'harga\')">Harga</button><button class="chip" onclick="isiBalasKomen(\''+esc(id)+'\',\'daftar\')">Daftar</button></div><textarea class="dm-reply" placeholder="Balas komentar..." id="r-'+esc(id)+'"></textarea><div class="row" style="margin-top:6px"><button class="btn-green" onclick="balasKomen(\''+esc(id)+'\')">Balas</button></div></div>';}).join('')||'<div class="small">Belum ada komentar.</div>';}
-function isiBalasKomen(id,k){const el=findInputById('r-',id);if(el)el.value=BALAS_CEPAT[k]||'';}function isiBalasDM(key,convId){const el=findInputById('dm-',convId);if(el)el.value=BALAS_CEPAT[key]||'';}
-function renderInbox(){const q=(document.getElementById('dmSearch')?.value||'').toLowerCase();const f=document.getElementById('dmFilter')?.value||'';const groups={};const order=[];(window._inbox||[]).forEach(m=>{const cid=String(m['Sender ID']||m['Conversation ID']||m['Sender Name']||'tanpa-id').trim();if(!groups[cid]){groups[cid]=[];order.push(cid);}groups[cid].push(m);});const html=order.map(cid=>{let msgs=groups[cid];if(f)msgs=msgs.filter(m=>String(m.Status)===f);if(!msgs.length)return '';const first=msgs[0];const nama=first['Sender Name']||'User';const txtAll=msgs.map(m=>m['Message Text']||m['Incoming Message']||'').join(' ').toLowerCase();if(q&&!(nama.toLowerCase().includes(q)||txtAll.includes(q)))return '';const belum=msgs.filter(m=>String(m.Status)==='BELUM DIBALAS').length;const pesanHtml=msgs.map(m=>'<div class="dm-msg"><b>'+esc(m['Sender Name']||'User')+'</b><div>'+esc(m['Incoming Message']||m['Message Text']||'')+'</div><div class="hint-inline">'+esc(m.Timestamp||'')+' • '+(String(m.Status)==='DIBALAS'?'✅ DIBALAS':'⏳ BELUM DIBALAS')+'</div></div>').join('');const rowList=msgs.map(m=>m._row).join(',');return '<div class="dm-conv"><div class="row-between"><div><b>💬 '+esc(nama)+'</b> <span class="pill '+(belum?'warn':'ok2')+'">'+(belum?belum+' belum dibalas':'Sudah dibalas')+'</span></div><button class="btn-red2" onclick="hapusGrupDM(\''+rowList+'\')" title="Hapus seluruh chat ini dari Sheet">🗑️ Hapus Percakapan</button></div><div class="hint-inline" style="margin-bottom:4px">PSID: '+esc(cid)+' (ini yang dipakai kirim, bukan m_...)</div>'+pesanHtml+'<div class="row" style="margin-top:6px"><button class="chip" onclick="isiBalasDM(\'jadwal\',\''+esc(cid)+'\')">Jadwal</button><button class="chip" onclick="isiBalasDM(\'harga\',\''+esc(cid)+'\')">Harga</button><button class="chip" onclick="isiBalasDM(\'daftar\',\''+esc(cid)+'\')">Daftar</button></div><textarea class="dm-reply" id="dm-'+esc(cid)+'" placeholder="Balas DM ke '+esc(nama)+'..."></textarea><div class="row" style="margin-top:6px"><button class="btn-green" onclick="balasDM(\''+esc(cid)+'\')">Kirim DM</button></div></div>';}).join('');document.getElementById('inboxList').innerHTML=html||'<div class="small">Belum ada DM.</div>';}
-function renderAntrean(){const list=window._antrean||[];document.getElementById('antreanList').innerHTML=list.map(a=>{const isRusak=String(a['Target ID']||'').indexOf('m_')===0;return '<div class="item"><div class="row-between"><div><b>'+esc(a.Jenis||a.Sumber||'')+' — '+esc(a['Target Nama']||a.Nama||'')+'</b>'+(isRusak?' <span class="pill warn">⚠️ RUSAK (target m_...)</span>':'')+'</div><button class="btn-red" onclick="hapusItem(\'ANTREAN\','+a._row+')">🗑️ Hapus</button></div><div class="hint-inline" style="margin-top:4px">Asli: '+esc(a['Isi Asli']||a['Pesan Masuk']||'')+'</div><div style="margin:6px 0">Draf: '+esc(a['Draf Balasan']||a['Saran Balasan']||'')+'</div><div class="row"><button class="btn-green" onclick="setujuiAntrean('+a._row+')" '+(isRusak?'disabled':'')+'>✅ Setujui &amp; Kirim</button><button class="btn-red2" onclick="tolakAntrean('+a._row+')">❌ Tolak</button></div></div>';}).join('')||'<div class="small">Tidak ada antrean menunggu.</div>';}
-function renderJadwalServer(){const list=window._jadwal||[];document.getElementById('jadwalList').innerHTML=(list.filter(j=>j.Status==='MENUNGGU').map(j=>'<div class="item"><div class="row-between"><div>⏰ '+esc(fmtWaktu(j['Jadwal Waktu']||j.Jadwal))+' • '+esc(j.Caption||'')+' <span class="pill warn">'+esc(j.Status||'')+'</span></div><button class="btn-red2" onclick="batalJadwal('+j._row+')">🗑️ Batalkan</button></div></div>').join(''))||'<div class="small">Tidak ada jadwal menunggu.</div>';}
-function renderAnalisa(){const d=window._analisa;if(!d)return;const mode=document.getElementById('analisaMode').value;document.getElementById('analisaManual').style.display=mode==='manual'?'block':'none';document.getElementById('analisaBox').innerHTML='<div class="row"><div class="kpi"><small>Total Post</small><b>'+d.totalPosts+'</b></div><div class="kpi"><small>Total Komen</small><b>'+d.totalKomen+'</b></div><div class="kpi"><small>Total DM</small><b>'+d.totalDM+'</b></div></div><div class="item" style="margin-top:8px"><b>Saran '+(mode==='manual'?'manual':'otomatis')+':</b><div>'+esc(mode==='manual'?(window._saranManual||d.saran):d.saran)+'</div><div class="hint-inline">Topik paling banyak: HARGA '+(d.topik?.HARGA||0)+' • JADWAL '+(d.topik?.JADWAL||0)+' • DAFTAR '+(d.topik?.DAFTAR||0)+' • LAIN '+(d.topik?.LAIN||0)+'</div></div>';}
-function pakaiSaranManual(k){window._saranManual=SARAN_PROMOSI[k]||SARAN_PROMOSI.UMUM;renderAnalisa();showOk('Promosi manual dipilih: '+k);}
-async function hapusItem(sheet,row){if(!confirm('Hapus baris ini dari Sheet?'))return;await withLoading('Menghapus...',async()=>{await callBackend('delete_row',{sheet,row});showOk('Dihapus.');await simpanSinkron(true);});}
-async function hapusGrupDM(rowList){if(!confirm('Hapus seluruh percakapan ini dari Sheet?'))return;const rows=rowList.split(',').map(Number).sort((a,b)=>b-a);await withLoading('Menghapus percakapan...',async()=>{for(const r of rows){await callBackend('delete_row',{sheet:'INBOX',row:r});}showOk('Percakapan dihapus.');await simpanSinkron(true);});}
-async function hapusSudahDibalas(sheet){if(!confirm('Hapus semua yang sudah DIBALAS di tab ini?'))return;const list=sheet==='KOMEN'?window._komen:window._inbox;const rows=list.filter(x=>String(x.Status)==='DIBALAS').map(x=>x._row).sort((a,b)=>b-a);if(!rows.length){showOk('Tidak ada yang sudah dibalas.');return;}await withLoading('Menghapus...',async()=>{for(const r of rows){await callBackend('delete_row',{sheet,row:r});}showOk(rows.length+' baris dihapus.');await simpanSinkron(true);});}
-async function hapusSemuaTab(sheet){if(!confirm('HAPUS SEMUA baris di tab '+sheet+'? Tindakan ini tidak bisa dibatalkan.'))return;await withLoading('Menghapus semua...',async()=>{await callBackend('clear_sheet',{sheet});showOk('Semua baris di '+sheet+' dihapus.');await simpanSinkron(true);});}
-async function hapusPostFB(postId,row){if(!confirm('Hapus post ini DARI FACEBOOK juga?'))return;await withLoading('Menghapus dari Facebook...',async()=>{await callBackend('delete_post_fb',{postId});await callBackend('delete_row',{sheet:'POSTING',row});showOk('Post dihapus dari Facebook & riwayat.');await simpanSinkron(true);});}
-async function hapusKomenFB(commentId,row){if(!confirm('Hapus komen ini DARI FACEBOOK juga?'))return;await withLoading('Menghapus dari Facebook...',async()=>{await callBackend('delete_comment_fb',{commentId});await callBackend('delete_row',{sheet:'KOMEN',row});showOk('Komen dihapus dari Facebook & Sheet.');await simpanSinkron(true);});}
-async function simpanSinkron(silent){const url=document.getElementById('gasUrl').value.trim();if(!url){showErr('Isi URL Apps Script (.../exec) dulu.');return;}localStorage.setItem('gas_url',url);await withLoading('Menyinkronkan...',async()=>{const res=await callBackend('get_dashboard',{});if(res.version!=='v8-FINAL')throw new Error('Backend yang jalan '+res.version+', bukan v8-FINAL.');renderDashboard(res);if(!silent)showOk('Sinkron berhasil — backend v8-FINAL.');});}
-async function setupSheet(){await withLoading('Setup Tab Sheet...',async()=>{const res=await callBackend('setup_sheet',{});showOk(res.message||'Setup selesai. Isi PAGE_ID_FB & TOKEN_PERMANEN di tab SETTING Sheet.');});}
-async function resetDashboard(){if(!confirm('Reset dashboard? URL tersimpan dihapus, header Sheet diluruskan, antrean rusak dibersihkan. Data postingan TIDAK dihapus. Lanjut?'))return;await withLoading('Reset...',async()=>{try{await callBackend('reset_dashboard',{});}catch(e){}localStorage.removeItem('gas_url');document.getElementById('gasUrl').value='';window._komen=[];window._inbox=[];window._antrean=[];renderKomen();renderInbox();renderAntrean();showOk('Reset selesai. Paste URL /exec BARU dari Deploy v8, lalu Simpan & Sinkronkan.');});}
-async function muatKomen(){await withLoading('Memuat komen...',async()=>{const res=await callBackend('get_comments',{});window._komen=res.items||[];renderKomen();});}
-async function muatInbox(){await withLoading('Memuat DM...',async()=>{const res=await callBackend('get_inbox',{});window._inbox=res.items||[];renderInbox();});}
-async function balasKomen(id){const cleanId=String(id||'').trim();if(!cleanId){showErr('Comment ID kosong.');return;}const el=findInputById('r-',cleanId);const text=(el?.value||'').trim();if(!text){showErr('Tulis balasan dulu.');return;}await withLoading('Mengirim balasan komen...',async()=>{await callBackend('reply_comment',{commentId:cleanId,text,replyText:text});if(el)el.value='';showOk('Balasan komen terkirim.');await muatKomen();});}
-async function balasDM(psid){const cleanPsid=String(psid||'').trim();const el=findInputById('dm-',cleanPsid);const text=(el?.value||'').trim();if(!text){showErr('Tulis balasan DM dulu.');return;}if(cleanPsid.indexOf('m_')===0){showErr('PSID tidak valid (m_...). Ini Message ID, bukan PSID. Jalankan Reset Dashboard dulu.');return;}if(!/^\d+$/.test(cleanPsid)){showErr('PSID tidak valid ('+cleanPsid+'). Pastikan kolom Sender ID berisi angka PSID.');return;}await withLoading('Mengirim DM...',async()=>{await callBackend('send_dm',{psid:cleanPsid,recipientId:cleanPsid,text,replyText:text});if(el)el.value='';showOk('DM terkirim.');await muatInbox();});}
-async function balasSemuaBelum(){const list=(window._inbox||[]).filter(m=>String(m.Status)==='BELUM DIBALAS');if(!list.length){showOk('Tidak ada DM belum dibalas.');return;}const psids=[...new Set(list.map(m=>String(m['Sender ID']||'').trim()).filter(p=>/^\d+$/.test(p)))];if(!psids.length){showErr('Tidak ada PSID angka yang valid untuk dibalas.');return;}if(!confirm('Kirim balasan jadwal ke '+psids.length+' DM belum dibalas?'))return;await withLoading('Mengirim '+psids.length+' DM...',async()=>{for(const p of psids){await callBackend('send_dm',{psid:p,recipientId:p,text:BALAS_CEPAT.jadwal,replyText:BALAS_CEPAT.jadwal});}showOk(psids.length+' DM terkirim.');await muatInbox();});}
-async function postingFB(){const caption=document.getElementById('caption').value.trim();if(!caption){showErr('Tulis caption dulu.');return;}await withLoading('Mempublikasikan...',async()=>{const res=await callBackend('post_fb',{caption,mediaType:document.getElementById('mediaType').value,mediaUrl:document.getElementById('mediaUrl').value.trim()});showOk('Post terkirim ke Facebook. Post ID: '+res.postId);document.getElementById('caption').value='';document.getElementById('mediaUrl').value='';await simpanSinkron(true);});}
-function isiTemplate(k){const t={promo:'🧵 KELAS MENJAHIT PEMULA — SEWING TRAINING\n\nMau bisa jahit baju sendiri? Di kelas pemula, kamu belajar dari NOL: kenal mesin, pola dasar, sampai jadi 1 baju siap pakai.\n\nKuota batch ini terbatas. DM kami dengan kata DAFTAR untuk amankan kursimu. 👇',jadwal:'📅 JADWAL BATCH TERBARU — SEWING TRAINING\n\nBatch pemula dibuka minggu ini. Kuota terbatas, siapa cepat dia dapat.\n\nTulis JADWAL di DM untuk info lengkap jam & biaya.',hasil:'✨ HASIL KARYA PESERTA — SEWING TRAINING\n\nIni hasil praktik peserta kami, dari yang awalnya belum pernah pegang mesin jahit.\n\nIngin bisa seperti ini juga? Yuk gabung kelas pemula. Tulis DAFTAR di DM ya.'};document.getElementById('caption').value=t[k]||'';}
-function showTab(n){for(let i=1;i<=6;i++){document.getElementById('panel'+i).style.display=(i===n?'block':'none');document.getElementById('tab'+i).classList.toggle('active',i===n);}}
-function tandaiMode(m){['MANUAL','SEMI','AUTO'].forEach(x=>{const b=document.getElementById('mode'+x);if(b)b.classList.toggle('sel',x===m);});document.getElementById('modeInfo').textContent='Mode: '+m;}
-async function muatMode(){try{const res=await callBackend('get_dashboard',{});tandaiMode(res.mode||'SEMI');}catch(e){}}
-async function setMode(m){await withLoading('Mengubah mode...',async()=>{await callBackend('set_mode',{mode:m});tandaiMode(m);showOk('Mode diubah ke '+m);});}
-async function jalankanOtomatisasi(){await withLoading('Menjalankan otomatisasi...',async()=>{const res=await callBackend('run_automation',{});const a=res.automation||{};showOk('Otomatisasi selesai. Mode '+a.mode+'. Draf dibuat: '+(a.dibuat||0)+', langsung terkirim: '+(a.terkirim||0)+'.');await simpanSinkron(true);});}
-async function jadwalkanPostServer(){const caption=document.getElementById('caption').value.trim();const jadwal=document.getElementById('jadwalPost').value;if(!caption||!jadwal){showErr('Isi caption & tanggal jadwal dulu.');return;}await withLoading('Menyimpan jadwal...',async()=>{await callBackend('schedule_post',{caption,mediaUrl:document.getElementById('mediaUrl').value.trim(),mediaType:document.getElementById('mediaType').value,jadwal,ulangi:document.getElementById('jadwalUlang').value});showOk('Jadwal tersimpan di server.');await simpanSinkron(true);});}
-async function batalJadwal(row){if(!confirm('Batalkan jadwal ini?'))return;await withLoading('Membatalkan...',async()=>{await callBackend('cancel_schedule',{row});showOk('Jadwal dibatalkan.');await simpanSinkron(true);});}
-async function muatAnalisa(){await withLoading('Menghitung analisa...',async()=>{const res=await callBackend('get_analytics',{});window._analisa=res;renderAnalisa();});}
-async function muatAntrean(){await withLoading('Memuat antrean...',async()=>{const res=await callBackend('get_queue',{});window._antrean=res.items||[];renderAntrean();});}
-async function setujuiAntrean(row){await withLoading('Mengirim draf yang disetujui...',async()=>{await callBackend('approve_queue',{row});showOk('Draf disetujui & terkirim.');await muatAntrean();await simpanSinkron(true);});}
-async function tolakAntrean(row){await withLoading('Menolak draf...',async()=>{await callBackend('reject_queue',{row});showOk('Draf ditolak, tidak terkirim.');await muatAntrean();});}
-async function bersihkanAntreanRusak(){await withLoading('Membersihkan antrean rusak...',async()=>{const res=await callBackend('clean_queue',{});showOk((res.deleted||0)+' antrean rusak dibersihkan.');await muatAntrean();});}
-if(GAS)simpanSinkron(true);
-</script>
+    function getScriptUrl() {
+      const val = (urlInput.value || localStorage.getItem(STORAGE_KEY) || "").trim();
+      if (!val) throw new Error("Isi dulu URL Web App Google Apps Script (.../exec) di atas.");
+      return val;
+    }
+
+    async function apiPost(payload) {
+      const url = getScriptUrl();
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("Respon server tidak valid: " + text.slice(0, 120));
+      }
+    }
+
+    function openTab(tabName) {
+      ["post", "komen", "inbox", "antrean", "riwayat", "template"].forEach(name => {
+        document.getElementById("btn-" + name).classList.toggle("active", name === tabName);
+        document.getElementById("panel-" + name).style.display = name === tabName ? "block" : "none";
+      });
+      if (tabName === "template") loadTemplates();
+    }
+
+    function applyCaptionTemplate(type) {
+      const box = document.getElementById("caption");
+      const templates = {
+        promo: "PENDAFTARAN KURSUS MENJAHIT BATCH BARU DIBUKA!\n\nBelajar dari nol sampai bisa bikin pola & jahit baju sendiri. Praktik langsung menggunakan mesin jahit industri & portable.\n\nKuota terbatas per kelas! Ketik 'INFO' di komentar atau langsung DM kami untuk rincian biaya & jadwal.",
+        jadwal: "JADWAL KELAS MENJAHIT MINGGU INI:\n- Kelas Dasar (Pengenalan Mesin & Pola Dasar)\n- Kelas Terampil (Kemeja, Rok & Gamis)\n- Kelas Privat (Jadwal Fleksibel)\n\nLangsung kirim pesan ke Inbox untuk mengamankan kursi belajar Anda!",
+        karya: "Hasil karya praktik peserta Sewing Training minggu ini! Dari yang awalnya belum pernah pegang mesin jahit, sekarang sudah rapi membuat busana sendiri.\n\nIngin bisa seperti ini juga? Yuk tanya-tanya jadwal kelas terdekat lewat DM!"
+      };
+      box.value = templates[type] || "";
+    }
+
+    function updateModeUI(mode) {
+      const active = (mode || "SEMI").toUpperCase();
+      document.getElementById("activeModeLabel").textContent = active;
+      ["MANUAL", "SEMI", "AUTO"].forEach(m => {
+        document.getElementById("mode-" + m).classList.toggle("active", m === active);
+      });
+    }
+
+    async function saveAndSync() {
+      const val = urlInput.value.trim();
+      if (!val) {
+        showToast("globalToast", "URL Apps Script masih kosong.", false);
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, val);
+      showToast("globalToast", "Menyimpan URL & menyinkronkan data...", true);
+      await loadDashboard();
+    }
+
+    async function runSetupSheet() {
+      try {
+        showToast("globalToast", "Menyiapkan tab & header di Google Sheet...", true);
+        const res = await apiPost({ action: "setup_sheet" });
+        if (!res.ok) throw new Error(res.error || "Gagal setup sheet");
+        showToast("globalToast", res.message || "Tab & header Sheet berhasil dibuat.", true);
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function runResetDashboard() {
+      try {
+        showToast("globalToast", "Membersihkan antrean rusak & meluruskan header...", true);
+        const res = await apiPost({ action: "reset_dashboard" });
+        if (!res.ok) throw new Error(res.error || "Gagal reset");
+        showToast("globalToast", res.message || "Reset selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function changeRobotMode(mode) {
+      try {
+        const res = await apiPost({ action: "set_mode", mode: mode });
+        if (!res.ok) throw new Error(res.error || "Gagal ubah mode");
+        updateModeUI(res.mode);
+        showToast("globalToast", "Mode robot diubah ke: " + res.mode, true);
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function runAutomationNow() {
+      try {
+        showToast("globalToast", "Menjalankan otomatisasi...", true);
+        const res = await apiPost({ action: "run_automation" });
+        if (!res.ok) throw new Error(res.error || "Gagal menjalankan otomatisasi");
+        const auto = res.automation || {};
+        showToast("globalToast", `Otomatisasi selesai (Mode ${auto.mode}): ${auto.dibuat || 0} draf dibuat, ${auto.terkirim || 0} terkirim.`, true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function loadDashboard() {
+      const badge = document.getElementById("connBadge");
+      try {
+        const res = await apiPost({ action: "get_dashboard" });
+        if (!res.ok) throw new Error(res.error || "Gagal memuat dashboard");
+
+        badge.textContent = "Terhubung (" + (res.version || "OK") + ")";
+        badge.className = "badge online";
+
+        updateModeUI(res.mode || "SEMI");
+        document.getElementById("statPosts").textContent = res.totalPosts || 0;
+        document.getElementById("statKomen").textContent = res.unrepliedComments || 0;
+        document.getElementById("statInbox").textContent = res.unrepliedInbox || 0;
+        document.getElementById("statAntrean").textContent = res.antreanMenunggu || 0;
+        document.getElementById("tabKomenCount").textContent = res.unrepliedComments || 0;
+        document.getElementById("tabInboxCount").textContent = res.unrepliedInbox || 0;
+        document.getElementById("tabAntreanCount").textContent = res.antreanMenunggu || 0;
+
+        renderComments(res.comments || []);
+        renderInbox(res.inbox || []);
+        renderQueue(res.antrean || []);
+        renderPosts(res.posts || []);
+
+        if (res.warning) {
+          showToast("globalToast", "Terhubung dengan catatan: " + res.warning, false);
+        } else {
+          showToast("globalToast", "Sinkronisasi data Sheet berhasil.", true);
+        }
+      } catch (err) {
+        badge.textContent = "Koneksi Gagal";
+        badge.className = "badge err";
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function publishPost() {
+      const btn = document.getElementById("btnSendPost");
+      btn.disabled = true;
+      showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
+      try {
+        const res = await apiPost({
+          action: "post_fb",
+          caption: document.getElementById("caption").value.trim(),
+          mediaUrl: document.getElementById("mediaUrl").value.trim(),
+          mediaType: document.getElementById("mediaType").value
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal posting");
+        showToast("postToast", "Berhasil terbit di Facebook Page & tercatat di Sheet POSTING!", true);
+        document.getElementById("caption").value = "";
+        document.getElementById("mediaUrl").value = "";
+        await loadDashboard();
+      } catch (err) {
+        showToast("postToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function scheduleNewPost() {
+      const jadwal = document.getElementById("scheduleTime").value;
+      const caption = document.getElementById("caption").value.trim();
+      const mediaUrl = document.getElementById("mediaUrl").value.trim();
+      if (!jadwal) {
+        showToast("postToast", "Pilih tanggal & jam jadwal terbit terlebih dahulu.", false);
+        return;
+      }
+      if (!caption && !mediaUrl) {
+        showToast("postToast", "Isi caption atau URL media terlebih dahulu.", false);
+        return;
+      }
+      const btn = document.getElementById("btnSchedulePost");
+      btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "schedule_post",
+          jadwal: jadwal,
+          caption: caption,
+          mediaUrl: mediaUrl,
+          mediaType: document.getElementById("mediaType").value
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal menyimpan jadwal");
+        showToast("postToast", res.message || "Jadwal terbit tersimpan di tab JADWAL!", true);
+        document.getElementById("caption").value = "";
+        document.getElementById("mediaUrl").value = "";
+        document.getElementById("scheduleTime").value = "";
+      } catch (err) {
+        showToast("postToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function syncComments() {
+      const btn = document.getElementById("btnSyncKomen");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "get_comments" });
+        if (!res.ok) throw new Error(res.error || "Gagal tarik komentar");
+        renderComments(res.items || []);
+        showToast("globalToast", "Sync Komen selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik Komen Terbaru";
+      }
+    }
+
+    async function sendCommentReply(commentId, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "reply_comment",
+          commentId: commentId,
+          text: replyText
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal membalas komentar");
+        showToast("globalToast", "Balasan komentar terkirim ke Facebook!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function syncInbox() {
+      const btn = document.getElementById("btnSyncInbox");
+      btn.disabled = true;
+      btn.textContent = "Menarik...";
+      try {
+        const res = await apiPost({ action: "get_inbox" });
+        if (!res.ok) throw new Error(res.error || "Gagal tarik inbox");
+        renderInbox(res.items || []);
+        showToast("globalToast", "Sync Inbox selesai.", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tarik DM Terbaru";
+      }
+    }
+
+    async function sendDmReply(psid, inputId) {
+      const input = document.getElementById(inputId);
+      const replyText = input.value.trim();
+      if (!replyText) return;
+      input.disabled = true;
+      try {
+        const res = await apiPost({
+          action: "send_dm",
+          psid: psid,
+          text: replyText
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal membalas DM");
+        showToast("globalToast", "Balasan DM Messenger terkirim!", true);
+        await loadDashboard();
+      } catch (err) {
+        input.disabled = false;
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function approveQueue(row) {
+      try {
+        const res = await apiPost({ action: "approve_queue", row: row });
+        if (!res.ok) throw new Error(res.error || "Gagal menyetujui antrean");
+        showToast("globalToast", "Balasan dari antrean berhasil dikirim!", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function rejectQueue(row) {
+      try {
+        const res = await apiPost({ action: "reject_queue", row: row });
+        if (!res.ok) throw new Error(res.error || "Gagal menolak antrean");
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
+    async function loadAnalytics() {
+      const box = document.getElementById("analisaBox");
+      box.textContent = "Menghitung analisa...";
+      try {
+        const res = await apiPost({ action: "get_analytics" });
+        if (!res.ok) throw new Error(res.error || "Gagal memuat analisa");
+        const t = res.topik || {};
+        box.innerHTML = `
+          <b>Ringkasan Topik Pertanyaan:</b><br>
+          • Harga/Biaya: ${t.HARGA || 0} | Jadwal: ${t.JADWAL || 0} | Daftar: ${t.DAFTAR || 0} | Lainnya: ${t.LAIN || 0}<br><br>
+          <b>Saran Konten Berikutnya:</b><br>${escapeHtml(res.saran || "-")}
+        `;
+      } catch (err) {
+        box.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function loadTemplates() {
+      try {
+        const res = await apiPost({ action: "get_templates" });
+        if (!res.ok) throw new Error(res.error || "Gagal memuat template");
+        const t = res.templates || {};
+        document.getElementById("kw-daftar").value = t.KEYWORD_DAFTAR || "";
+        document.getElementById("tpl-daftar").value = t.AUTO_REPLY_DAFTAR || "";
+        document.getElementById("kw-harga").value = t.KEYWORD_HARGA || "";
+        document.getElementById("tpl-harga").value = t.AUTO_REPLY_HARGA || "";
+        document.getElementById("kw-jadwal").value = t.KEYWORD_JADWAL || "";
+        document.getElementById("tpl-jadwal").value = t.AUTO_REPLY_JADWAL || "";
+        document.getElementById("kw-hasil").value = t.KEYWORD_HASIL || "";
+        document.getElementById("tpl-hasil").value = t.AUTO_REPLY_HASIL || "";
+        document.getElementById("tpl-default").value = t.AUTO_REPLY_DEFAULT || "";
+
+        document.getElementById("kkw-daftar").value = t.KOMEN_KEYWORD_DAFTAR || "";
+        document.getElementById("ktpl-daftar").value = t.KOMEN_REPLY_DAFTAR || "";
+        document.getElementById("kkw-harga").value = t.KOMEN_KEYWORD_HARGA || "";
+        document.getElementById("ktpl-harga").value = t.KOMEN_REPLY_HARGA || "";
+        document.getElementById("kkw-jadwal").value = t.KOMEN_KEYWORD_JADWAL || "";
+        document.getElementById("ktpl-jadwal").value = t.KOMEN_REPLY_JADWAL || "";
+        document.getElementById("kkw-hasil").value = t.KOMEN_KEYWORD_HASIL || "";
+        document.getElementById("ktpl-hasil").value = t.KOMEN_REPLY_HASIL || "";
+        document.getElementById("ktpl-default").value = t.KOMEN_REPLY_DEFAULT || "";
+      } catch (err) {
+        showToast("tplToast", "Error: " + err.message, false);
+      }
+    }
+
+    async function saveTemplates() {
+      const btn = document.getElementById("btnSaveTpl");
+      btn.disabled = true;
+      showToast("tplToast", "Menyimpan pengaturan ke Google Sheet...", true);
+      try {
+        const res = await apiPost({
+          action: "save_templates",
+          templates: {
+            KEYWORD_DAFTAR: document.getElementById("kw-daftar").value.trim(),
+            AUTO_REPLY_DAFTAR: document.getElementById("tpl-daftar").value.trim(),
+            KEYWORD_HARGA: document.getElementById("kw-harga").value.trim(),
+            AUTO_REPLY_HARGA: document.getElementById("tpl-harga").value.trim(),
+            KEYWORD_JADWAL: document.getElementById("kw-jadwal").value.trim(),
+            AUTO_REPLY_JADWAL: document.getElementById("tpl-jadwal").value.trim(),
+            KEYWORD_HASIL: document.getElementById("kw-hasil").value.trim(),
+            AUTO_REPLY_HASIL: document.getElementById("tpl-hasil").value.trim(),
+            AUTO_REPLY_DEFAULT: document.getElementById("tpl-default").value.trim(),
+
+            KOMEN_KEYWORD_DAFTAR: document.getElementById("kkw-daftar").value.trim(),
+            KOMEN_REPLY_DAFTAR: document.getElementById("ktpl-daftar").value.trim(),
+            KOMEN_KEYWORD_HARGA: document.getElementById("kkw-harga").value.trim(),
+            KOMEN_REPLY_HARGA: document.getElementById("ktpl-harga").value.trim(),
+            KOMEN_KEYWORD_JADWAL: document.getElementById("kkw-jadwal").value.trim(),
+            KOMEN_REPLY_JADWAL: document.getElementById("ktpl-jadwal").value.trim(),
+            KOMEN_KEYWORD_HASIL: document.getElementById("kkw-hasil").value.trim(),
+            KOMEN_REPLY_HASIL: document.getElementById("ktpl-hasil").value.trim(),
+            KOMEN_REPLY_DEFAULT: document.getElementById("ktpl-default").value.trim()
+          }
+        });
+        if (!res.ok) throw new Error(res.error || "Gagal menyimpan");
+        showToast("tplToast", res.message || "Berhasil disimpan!", true);
+      } catch (err) {
+        showToast("tplToast", "Error: " + err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function fillQuickReply(inputId, text) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = text;
+        el.focus();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatTs(val) {
+      if (!val) return "-";
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      return d.toLocaleString("id-ID", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderComments(items) {
+      const box = document.getElementById("komenList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada data komentar. Klik <b>Tarik Komen Terbaru</b>.</div>`;
+        return;
+      }
+      box.innerHTML = items.map((item, idx) => {
+        const inputId = `komen-inp-${idx}`;
+        const status = item.Status || "BELUM DIBALAS";
+        const senderName = item["Sender Name"] || "User FB";
+        const timestamp = formatTs(item.Timestamp);
+        const commentText = item["Comment Text"] || "";
+        const replyText = item["Reply Text"] || "";
+        const commentId = item["Comment ID"] || "";
+        const isDone = status === "DIBALAS";
+        const chipsHtml = QUICK_REPLIES.map(q =>
+          `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
+        ).join("");
+
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">${escapeHtml(senderName)} <span class="sub">(${escapeHtml(timestamp)})</span></span>
+              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+            </div>
+            <div class="msg-bubble">${escapeHtml(commentText)}</div>
+            ${isDone
+              ? `<div class="replied-box"><b>Balasan Anda:</b> ${escapeHtml(replyText)}</div>`
+              : `<div class="row">${chipsHtml}</div>
+                 <div class="reply-controls">
+                   <input id="${inputId}" type="text" placeholder="Tulis balasan komentar..." />
+                   <button class="primary" onclick="sendCommentReply('${escapeHtml(commentId)}', '${inputId}')">Balas</button>
+                 </div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderInbox(items) {
+      const box = document.getElementById("inboxList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada pesan DM masuk. Klik <b>Tarik DM Terbaru</b>.</div>`;
+        return;
+      }
+      box.innerHTML = items.map((item, idx) => {
+        const inputId = `dm-inp-${idx}`;
+        const status = item.Status || "BELUM DIBALAS";
+        const senderName = item["Sender Name"] || "Pengirim FB";
+        const timestamp = formatTs(item.Timestamp);
+        const messageText = item["Incoming Message"] || "";
+        const replyText = item["Reply Message"] || "";
+        const psid = String(item["Sender ID"] || "").replace(/^'/, "").trim();
+        const isDone = status === "DIBALAS";
+        const chipsHtml = QUICK_REPLIES.map(q =>
+          `<button type="button" class="chip" onclick="fillQuickReply('${inputId}', '${escapeHtml(q.text)}')">${escapeHtml(q.label)}</button>`
+        ).join("");
+
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">${escapeHtml(senderName)} <span class="sub">• PSID: ${escapeHtml(psid)} (${escapeHtml(timestamp)})</span></span>
+              <span class="badge ${isDone ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+            </div>
+            <div class="msg-bubble">${escapeHtml(messageText)}</div>
+            ${isDone
+              ? `<div class="replied-box"><b>Balasan DM Anda:</b> ${escapeHtml(replyText)}</div>`
+              : `<div class="row">${chipsHtml}</div>
+                 <div class="reply-controls">
+                   <input id="${inputId}" type="text" placeholder="Tulis balasan DM Messenger..." />
+                   <button class="primary" onclick="sendDmReply('${escapeHtml(psid)}', '${inputId}')">Kirim DM</button>
+                 </div>`
+            }
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderQueue(items) {
+      const box = document.getElementById("antreanList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Tidak ada draf balasan yang menunggu persetujuan.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(item => `
+        <div class="feed-item">
+          <div class="feed-head">
+            <span class="sender">[${escapeHtml(item.Jenis)}] ${escapeHtml(item["Target Nama"])}</span>
+            <span class="badge warn">${escapeHtml(item.Status)}</span>
+          </div>
+          <div class="msg-bubble"><b>Pesan Masuk:</b> ${escapeHtml(item["Isi Asli"])}</div>
+          <div class="replied-box" style="margin-bottom:8px"><b>Saran Balasan:</b> ${escapeHtml(item["Draf Balasan"])}</div>
+          <div class="row">
+            <button class="primary" onclick="approveQueue(${Number(item._row)})">Setujui & Kirim</button>
+            <button class="ghost" onclick="rejectQueue(${Number(item._row)})">Tolak</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderPosts(items) {
+      const box = document.getElementById("riwayatList");
+      if (!items.length) {
+        box.innerHTML = `<div class="sub">Belum ada riwayat postingan di Sheet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(item => {
+        const timestamp = formatTs(item.Timestamp);
+        const status = item.Status || "SUKSES";
+        const caption = item.Caption || "[Media tanpa caption]";
+        const mediaUrl = item["Media URL"] || "";
+        return `
+          <div class="feed-item">
+            <div class="feed-head">
+              <span class="sender">FB Page • <span class="sub">${escapeHtml(timestamp)}</span></span>
+              <span class="badge ${status === 'SUKSES' ? 'online' : 'err'}">${escapeHtml(status)}</span>
+            </div>
+            <div class="msg-bubble">${escapeHtml(caption)}</div>
+            ${mediaUrl ? `<div class="sub">Media: ${escapeHtml(mediaUrl)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (urlInput.value.trim()) {
+      loadDashboard();
+    }
+  </script>
 </body>
 </html>
