@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sewing Training Studio — FB, Komen, DM & Robot Control</title>
+  <title>Sewing Training Studio — FB, Komen, DM & Galeri Upload (Final 2)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -385,6 +385,46 @@
       width: 100%;
     }
 
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .gallery-box {
+      background: #090e1a;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .preview-wrap {
+      margin-top: 10px;
+      display: none;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .preview-wrap.show {
+      display: block;
+    }
+
+    .preview-wrap img, .preview-wrap video {
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 8px;
+      display: block;
+      margin-top: 6px;
+    }
+
     @media (max-width: 640px) {
       .nav-tabs { grid-template-columns: repeat(2, 1fr); }
       .mode-grid { grid-template-columns: 1fr; }
@@ -409,12 +449,12 @@
   </div>
 
   <div class="container">
-    <!-- HEADER & KONEKSI -->
+    <!-- HEADER & KONEKSI SINGLE ACCOUNT -->
     <div class="card">
       <div class="header-top">
         <div>
           <h1>Sewing Training Studio</h1>
-          <p class="sub">Kelola postingan, komentar & DM Facebook Page langsung dari Google Sheet</p>
+          <p class="sub">Kelola postingan galeri/terjadwal, komentar & DM Facebook Page langsung dari Google Sheet</p>
         </div>
         <span id="connBadge" class="badge">Belum Terhubung</span>
       </div>
@@ -424,6 +464,7 @@
         <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1" />
         <button onclick="saveAndSync()">Simpan & Sinkronkan</button>
         <button class="ghost" onclick="runSetupSheet()">Setup Tab Sheet</button>
+        <button class="ghost" onclick="runInstallTrigger()">Aktifkan Trigger Otomatis</button>
         <button class="ghost" onclick="runResetDashboard()">Reset</button>
       </div>
       <div id="globalToast" class="toast"></div>
@@ -433,8 +474,8 @@
     <div class="card">
       <div class="header-top">
         <div>
-          <h2 style="margin:0">Kontrol Mode Robot</h2>
-          <p class="sub">Mode aktif: <b id="activeModeLabel">SEMI</b></p>
+          <h2 style="margin:0">Kontrol Mode Robot & Jadwal</h2>
+          <p class="sub">Mode aktif: <b id="activeModeLabel">SEMI</b> • Trigger Jadwal: <b id="triggerStatusLabel">-</b></p>
         </div>
         <button class="warn" onclick="runAutomationNow()">Jalankan Otomatisasi Sekarang</button>
       </div>
@@ -443,6 +484,17 @@
         <button id="mode-SEMI" class="mode-btn active" onclick="changeRobotMode('SEMI')">SEMI (Siapkan Draf)</button>
         <button id="mode-AUTO" class="mode-btn" onclick="changeRobotMode('AUTO')">AUTO (Balas Otomatis)</button>
       </div>
+
+      <div class="switch-row">
+        <div>
+          <div style="font-size:13px; font-weight:600">Otomatisasi Balas DM Messenger</div>
+          <div class="sub">Matikan (OFF) jika DM sudah ditangani Meta Business Suite agar bebas error Mode Development</div>
+        </div>
+        <select id="dmBotToggle" onchange="toggleDmBot(this.value)" style="max-width:160px">
+          <option value="OFF">OFF (Komen Saja)</option>
+          <option value="ON">ON (Komen + DM)</option>
+        </select>
+      </div>
     </div>
 
     <!-- STATISTIK RINGKAS -->
@@ -450,6 +502,10 @@
       <div class="stat-box">
         <div class="stat-label">Total Post FB</div>
         <div class="stat-val" id="statPosts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Jadwal Menunggu</div>
+        <div class="stat-val" id="statJadwal">0</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">Komen Belum Dibalas</div>
@@ -471,11 +527,11 @@
       <button id="btn-komen" onclick="openTab('komen')">2. Komen (<span id="tabKomenCount">0</span>)</button>
       <button id="btn-inbox" onclick="openTab('inbox')">3. DM Inbox (<span id="tabInboxCount">0</span>)</button>
       <button id="btn-antrean" onclick="openTab('antrean')">4. Antrean (<span id="tabAntreanCount">0</span>)</button>
-      <button id="btn-riwayat" onclick="openTab('riwayat')">5. Riwayat & Analisa</button>
+      <button id="btn-riwayat" onclick="openTab('riwayat')">5. Jadwal & Riwayat</button>
       <button id="btn-template" onclick="openTab('template')">6. Atur Balasan</button>
     </div>
 
-    <!-- PANEL 1: POSTING FACEBOOK & JADWAL -->
+    <!-- PANEL 1: POSTING FACEBOOK & JADWAL (DENGAN GALERI PERANGKAT) -->
     <div id="panel-post" class="card">
       <h2>Buat Postingan Facebook Page</h2>
       <div class="row" style="margin-bottom:6px">
@@ -487,23 +543,48 @@
       <label for="caption">Caption Konten</label>
       <textarea id="caption" placeholder="Tulis info kursus menjahit, jadwal kelas, atau promo di sini..."></textarea>
 
+      <!-- PILIH FOTO / VIDEO LANGSUNG DARI GALERI PERANGKAT -->
+      <div class="gallery-box">
+        <div class="header-top">
+          <div>
+            <div style="font-size:13px; font-weight:600; color:#93c5fd">Pilih Foto / Video dari Galeri Perangkat</div>
+            <div class="sub">Otomatis mendeteksi foto (JPG/PNG/WEBP) atau video (MP4/MOV), maks. disarankan 20 MB</div>
+          </div>
+          <div class="row">
+            <button type="button" class="ghost" onclick="document.getElementById('galleryFile').click()">Pilih dari Galeri</button>
+            <button type="button" id="btnClearGallery" class="danger" style="display:none" onclick="clearSelectedGalleryFile()">Hapus File</button>
+          </div>
+        </div>
+        <input id="galleryFile" type="file" accept="image/*,video/*" style="display:none" onchange="handleGallerySelect(event)" />
+
+        <div id="galleryPreviewWrap" class="preview-wrap">
+          <div class="header-top">
+            <span id="galleryFileInfo" class="sub" style="color:#f8fafc"></span>
+            <span id="galleryTypeBadge" class="badge online">FOTO</span>
+          </div>
+          <img id="previewImg" alt="Preview Foto" style="display:none" />
+          <video id="previewVid" controls style="display:none"></video>
+        </div>
+      </div>
+
+      <!-- OPSIONAL: ATAU PAKAI URL PUBLIK -->
       <div class="row">
         <div style="flex:1; min-width:160px">
-          <label for="mediaType">Jenis Media</label>
+          <label for="mediaType">Jenis Media (Jika pakai URL)</label>
           <select id="mediaType">
             <option value="image">Foto (URL Publik)</option>
             <option value="video">Video (URL Publik)</option>
           </select>
         </div>
         <div style="flex:2; min-width:220px">
-          <label for="mediaUrl">URL Foto / Video (Opsional)</label>
-          <input id="mediaUrl" type="url" placeholder="https://... (kosongkan jika teks saja)" />
+          <label for="mediaUrl">Atau Tempel URL Foto / Video Publik (Opsional)</label>
+          <input id="mediaUrl" type="url" placeholder="https://... (abaikan jika sudah pilih dari galeri)" />
         </div>
       </div>
 
       <div class="row">
         <div style="flex:1; min-width:200px">
-          <label for="scheduleTime">Jadwal Terbit (Opsional — isi jika ingin dijadwalkan)</label>
+          <label for="scheduleTime">Jadwal Terbit (WIB — isi jika ingin dijadwalkan otomatis)</label>
           <input id="scheduleTime" type="datetime-local" />
         </div>
       </div>
@@ -524,7 +605,7 @@
           <button class="danger" onclick="askClearSheet('KOMEN', 'Kosongkan semua data di tab KOMEN?')">Kosongkan Tab</button>
         </div>
       </div>
-      <p class="sub">Anda bisa membalas manual kapan saja (mode MANUAL/SEMI) atau menghapus komentar.</p>
+      <p class="sub">Anda bisa membalas manual kapan saja atau biarkan robot membalas otomatis di mode AUTO.</p>
       <div id="komenList" class="feed-list"></div>
     </div>
 
@@ -537,7 +618,7 @@
           <button class="danger" onclick="askClearSheet('INBOX', 'Kosongkan semua data di tab INBOX?')">Kosongkan Tab</button>
         </div>
       </div>
-      <p class="sub">Catatan: Facebook Messenger hanya mengizinkan balas DM dalam <b>24 jam</b> sejak pesan masuk.</p>
+      <p class="sub">Catatan: Selama App Meta masih Mode Development, balas DM API hanya berlaku untuk akun Tester/Admin (gunakan Meta Business Suite untuk DM publik).</p>
       <div id="inboxList" class="feed-list"></div>
     </div>
 
@@ -554,71 +635,32 @@
       <div id="antreanList" class="feed-list"></div>
     </div>
 
-    <!-- PANEL 5: RIWAYAT & ANALISA -->
+    <!-- PANEL 5: JADWAL, RIWAYAT & ANALISA -->
     <div id="panel-riwayat" class="card" style="display:none">
       <div class="header-top">
-        <h2>Analisa Minat, Jadwal & Riwayat Posting</h2>
+        <h2>Jadwal Terbit, Riwayat & Analisa</h2>
         <div class="row">
+          <button class="warn" onclick="runAutomationNow()">Cek & Terbitkan Jadwal Jatuh Tempo</button>
           <button class="ghost" onclick="loadAnalytics()">Hitung Analisa</button>
           <button class="danger" onclick="askClearSheet('POSTING', 'Kosongkan riwayat postingan di Sheet?')">Kosongkan Riwayat</button>
         </div>
       </div>
       <div id="analisaBox" class="msg-bubble" style="margin-top:10px">Klik <b>Hitung Analisa</b> untuk melihat topik terbanyak (Harga / Jadwal / Daftar).</div>
-      <h3 style="margin:14px 0 6px; font-size:14px; color:#fcd34d">Jadwal Postingan Terdaftar</h3>
+      <h3 style="margin:14px 0 6px; font-size:14px; color:#fcd34d">Jadwal Postingan Terdaftar (Tab JADWAL)</h3>
       <div id="jadwalList" class="feed-list"></div>
-      <h3 style="margin:16px 0 6px; font-size:14px; color:#93c5fd">Riwayat Postingan Terbit</h3>
+      <h3 style="margin:16px 0 6px; font-size:14px; color:#93c5fd">Riwayat Postingan Terbit (Tab POSTING)</h3>
       <div id="riwayatList" class="feed-list"></div>
     </div>
 
     <!-- PANEL 6: ATUR KATA KUNCI & TEMPLATE BALASAN -->
     <div id="panel-template" class="card" style="display:none">
       <div class="header-top">
-        <h2>Atur Kata Kunci & Isi Balasan Otomatis (DM & Komen)</h2>
+        <h2>Atur Kata Kunci & Isi Balasan Otomatis (Komen & DM)</h2>
         <button class="ghost" onclick="loadTemplates()">Muat Ulang</button>
       </div>
-      <p class="sub">Ubah kata kunci pemicu (pisahkan dengan koma) dan isi kalimat balasannya untuk <b>DM Inbox</b> maupun <b>Komentar</b>. Perubahan tersimpan di tab <b>SETTING</b> Google Sheet.</p>
+      <p class="sub">Ubah kata kunci pemicu (pisahkan dengan koma) dan isi kalimat balasannya. Perubahan tersimpan langsung di tab <b>SETTING</b> Google Sheet.</p>
 
-      <h3 style="margin:14px 0 6px; font-size:14px; color:#6ee7b7">A. Pengaturan Balasan Otomatis DM / Inbox</h3>
-
-      <div class="feed-item">
-        <div class="sender">1. DM — Minat / Pendaftaran</div>
-        <label for="kw-daftar">Kata Kunci Pemicu (contoh: minat, daftar, gabung, ikut)</label>
-        <input id="kw-daftar" type="text" placeholder="minat,daftar,gabung,ikut,mau" />
-        <label for="tpl-daftar">Isi Balasan Otomatis DM</label>
-        <textarea id="tpl-daftar" style="min-height:68px"></textarea>
-      </div>
-
-      <div class="feed-item" style="margin-top:8px">
-        <div class="sender">2. DM — Harga / Biaya</div>
-        <label for="kw-harga">Kata Kunci Pemicu</label>
-        <input id="kw-harga" type="text" placeholder="harga,biaya,berapa,tarif" />
-        <label for="tpl-harga">Isi Balasan Otomatis DM</label>
-        <textarea id="tpl-harga" style="min-height:68px"></textarea>
-      </div>
-
-      <div class="feed-item" style="margin-top:8px">
-        <div class="sender">3. DM — Jadwal / Waktu Kelas</div>
-        <label for="kw-jadwal">Kata Kunci Pemicu</label>
-        <input id="kw-jadwal" type="text" placeholder="jadwal,kapan,batch,jam,hari" />
-        <label for="tpl-jadwal">Isi Balasan Otomatis DM</label>
-        <textarea id="tpl-jadwal" style="min-height:68px"></textarea>
-      </div>
-
-      <div class="feed-item" style="margin-top:8px">
-        <div class="sender">4. DM — Hasil / Karya Jahitan</div>
-        <label for="kw-hasil">Kata Kunci Pemicu</label>
-        <input id="kw-hasil" type="text" placeholder="hasil,karya,contoh,jahitan" />
-        <label for="tpl-hasil">Isi Balasan Otomatis DM</label>
-        <textarea id="tpl-hasil" style="min-height:68px"></textarea>
-      </div>
-
-      <div class="feed-item" style="margin-top:8px">
-        <div class="sender">5. DM — Balasan Umum (Default)</div>
-        <label for="tpl-default">Isi Balasan Default DM</label>
-        <textarea id="tpl-default" style="min-height:68px"></textarea>
-      </div>
-
-      <h3 style="margin:18px 0 6px; font-size:14px; color:#93c5fd">B. Pengaturan Balasan Otomatis Komentar Postingan</h3>
+      <h3 style="margin:14px 0 6px; font-size:14px; color:#93c5fd">A. Pengaturan Balasan Otomatis Komentar Postingan</h3>
 
       <div class="feed-item">
         <div class="sender">1. Komen — Minat / Pendaftaran</div>
@@ -658,6 +700,46 @@
         <textarea id="ktpl-default" style="min-height:68px"></textarea>
       </div>
 
+      <h3 style="margin:18px 0 6px; font-size:14px; color:#6ee7b7">B. Pengaturan Balasan Otomatis DM / Inbox</h3>
+
+      <div class="feed-item">
+        <div class="sender">1. DM — Minat / Pendaftaran</div>
+        <label for="kw-daftar">Kata Kunci Pemicu DM</label>
+        <input id="kw-daftar" type="text" placeholder="minat,daftar,gabung,ikut,mau" />
+        <label for="tpl-daftar">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-daftar" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">2. DM — Harga / Biaya</div>
+        <label for="kw-harga">Kata Kunci Pemicu DM</label>
+        <input id="kw-harga" type="text" placeholder="harga,biaya,berapa,tarif" />
+        <label for="tpl-harga">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-harga" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">3. DM — Jadwal / Waktu Kelas</div>
+        <label for="kw-jadwal">Kata Kunci Pemicu DM</label>
+        <input id="kw-jadwal" type="text" placeholder="jadwal,kapan,batch,jam,hari" />
+        <label for="tpl-jadwal">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-jadwal" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">4. DM — Hasil / Karya Jahitan</div>
+        <label for="kw-hasil">Kata Kunci Pemicu DM</label>
+        <input id="kw-hasil" type="text" placeholder="hasil,karya,contoh,jahitan" />
+        <label for="tpl-hasil">Isi Balasan Otomatis DM</label>
+        <textarea id="tpl-hasil" style="min-height:68px"></textarea>
+      </div>
+
+      <div class="feed-item" style="margin-top:8px">
+        <div class="sender">5. DM — Balasan Umum (Default)</div>
+        <label for="tpl-default">Isi Balasan Default DM</label>
+        <textarea id="tpl-default" style="min-height:68px"></textarea>
+      </div>
+
       <div class="row" style="margin-top:12px">
         <button id="btnSaveTpl" class="primary" onclick="saveTemplates()">Simpan Semua Pengaturan ke Sheet</button>
       </div>
@@ -676,8 +758,75 @@
     const urlInput = document.getElementById("scriptUrl");
     urlInput.value = localStorage.getItem(STORAGE_KEY) || "";
 
+    let selectedGalleryFile = null;
+    let selectedGalleryObjectUrl = null;
+
+    function handleGallerySelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const maxBytes = 22 * 1024 * 1024; // ~22 MB batas aman Apps Script payload
+      if (file.size > maxBytes) {
+        showToast("postToast", "Ukuran file terlalu besar (" + (file.size / 1024 / 1024).toFixed(1) + " MB). Gunakan file di bawah 22 MB agar lancar diunggah.", false);
+        event.target.value = "";
+        return;
+      }
+
+      selectedGalleryFile = file;
+      if (selectedGalleryObjectUrl) URL.revokeObjectURL(selectedGalleryObjectUrl);
+      selectedGalleryObjectUrl = URL.createObjectURL(file);
+
+      const isVideo = file.type.startsWith("video/");
+      document.getElementById("mediaType").value = isVideo ? "video" : "image";
+      document.getElementById("galleryTypeBadge").textContent = isVideo ? "VIDEO GALERI" : "FOTO GALERI";
+      document.getElementById("galleryFileInfo").textContent = `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+      document.getElementById("galleryPreviewWrap").classList.add("show");
+      document.getElementById("btnClearGallery").style.display = "inline-block";
+
+      const imgEl = document.getElementById("previewImg");
+      const vidEl = document.getElementById("previewVid");
+      if (isVideo) {
+        imgEl.style.display = "none";
+        vidEl.src = selectedGalleryObjectUrl;
+        vidEl.style.display = "block";
+      } else {
+        vidEl.style.display = "none";
+        vidEl.pause();
+        imgEl.src = selectedGalleryObjectUrl;
+        imgEl.style.display = "block";
+      }
+    }
+
+    function clearSelectedGalleryFile() {
+      selectedGalleryFile = null;
+      if (selectedGalleryObjectUrl) {
+        URL.revokeObjectURL(selectedGalleryObjectUrl);
+        selectedGalleryObjectUrl = null;
+      }
+      document.getElementById("galleryFile").value = "";
+      document.getElementById("galleryPreviewWrap").classList.remove("show");
+      document.getElementById("btnClearGallery").style.display = "none";
+      const imgEl = document.getElementById("previewImg");
+      const vidEl = document.getElementById("previewVid");
+      imgEl.style.display = "none";
+      imgEl.src = "";
+      vidEl.pause();
+      vidEl.style.display = "none";
+      vidEl.src = "";
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Gagal membaca file dari galeri perangkat."));
+        reader.readAsDataURL(file);
+      });
+    }
+
     function showToast(elId, msg, isOk = true) {
       const el = document.getElementById(elId);
+      if (!el) return;
       el.textContent = msg;
       el.className = "toast show " + (isOk ? "ok" : "err");
     }
@@ -788,6 +937,18 @@
       }
     }
 
+    async function runInstallTrigger() {
+      try {
+        showToast("globalToast", "Memasang trigger otomatis (setiap 5 menit)...", true);
+        const res = await apiPost({ action: "install_trigger" }, "Memasang trigger waktu otomatis...");
+        if (!res.ok) throw new Error(res.error || "Gagal pasang trigger");
+        showToast("globalToast", res.message || "Trigger otomatis aktif!", true);
+        await loadDashboard();
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
     async function runResetDashboard() {
       try {
         showToast("globalToast", "Membersihkan antrean rusak & meluruskan header...", true);
@@ -811,13 +972,27 @@
       }
     }
 
+    async function toggleDmBot(val) {
+      try {
+        const res = await apiPost({ action: "set_dm_enabled", enabled: val }, "Menyimpan pengaturan DM...");
+        if (!res.ok) throw new Error(res.error || "Gagal simpan pengaturan DM");
+        showToast("globalToast", "Otomatisasi DM diatur ke: " + res.enabled, true);
+      } catch (err) {
+        showToast("globalToast", err.message, false);
+      }
+    }
+
     async function runAutomationNow() {
       try {
-        showToast("globalToast", "Menjalankan otomatisasi...", true);
-        const res = await apiPost({ action: "run_automation" }, "Menjalankan robot otomatisasi...");
+        showToast("globalToast", "Menjalankan otomatisasi & cek jadwal terbit...", true);
+        const res = await apiPost({ action: "run_automation" }, "Menjalankan robot otomatisasi & jadwal...");
         if (!res.ok) throw new Error(res.error || "Gagal menjalankan otomatisasi");
         const auto = res.automation || {};
-        showToast("globalToast", `Otomatisasi selesai (Mode ${auto.mode}): ${auto.dibuat || 0} draf dibuat, ${auto.terkirim || 0} terkirim.`, true);
+        showToast(
+          "globalToast",
+          `Selesai (Mode ${auto.mode}): ${auto.jadwalTerbit || 0} jadwal terbit, ${auto.dibuat || 0} draf dibuat, ${auto.terkirim || 0} balasan terkirim.`,
+          true
+        );
         await loadDashboard();
       } catch (err) {
         showToast("globalToast", err.message, false);
@@ -830,11 +1005,18 @@
         const res = await apiPost({ action: "get_dashboard" }, "Menyinkronkan data dari Google Sheet...");
         if (!res.ok) throw new Error(res.error || "Gagal memuat dashboard");
 
-        badge.textContent = "Terhubung (" + (res.version || "OK") + ")";
+        badge.textContent = "Terhubung (" + (res.version || "v9-FINAL2") + ")";
         badge.className = "badge online";
 
         updateModeUI(res.mode || "SEMI");
+        document.getElementById("triggerStatusLabel").textContent = res.triggerActive ? "AKTIF (Tiap 5 Menit)" : "BELUM AKTIF (Klik Aktifkan Trigger)";
+        document.getElementById("dmBotToggle").value = res.dmEnabled === "ON" ? "ON" : "OFF";
+
+        const jadwalList = res.jadwal || [];
+        const menungguCount = jadwalList.filter(j => String(j.Status || "").toUpperCase() === "MENUNGGU").length;
+
         document.getElementById("statPosts").textContent = res.totalPosts || 0;
+        document.getElementById("statJadwal").textContent = menungguCount;
         document.getElementById("statKomen").textContent = res.unrepliedComments || 0;
         document.getElementById("statInbox").textContent = res.unrepliedInbox || 0;
         document.getElementById("statAntrean").textContent = res.antreanMenunggu || 0;
@@ -845,7 +1027,7 @@
         renderComments(res.comments || []);
         renderInbox(res.inbox || []);
         renderQueue(res.antrean || []);
-        renderSchedules(res.jadwal || []);
+        renderSchedules(jadwalList);
         renderPosts(res.posts || []);
 
         if (res.warning) {
@@ -862,19 +1044,41 @@
 
     async function publishPost() {
       const btn = document.getElementById("btnSendPost");
+      const caption = document.getElementById("caption").value.trim();
+      const mediaUrl = document.getElementById("mediaUrl").value.trim();
+      if (!caption && !mediaUrl && !selectedGalleryFile) {
+        showToast("postToast", "Isi caption, pilih foto/video dari galeri, atau isi URL media terlebih dahulu.", false);
+        return;
+      }
+
       btn.disabled = true;
-      showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
       try {
-        const res = await apiPost({
+        const payload = {
           action: "post_fb",
-          caption: document.getElementById("caption").value.trim(),
-          mediaUrl: document.getElementById("mediaUrl").value.trim(),
+          caption: caption,
+          mediaUrl: mediaUrl,
           mediaType: document.getElementById("mediaType").value
-        }, "Menerbitkan postingan ke Facebook...");
+        };
+
+        if (selectedGalleryFile) {
+          showToast("postToast", "Mengunggah file galeri & menerbitkan ke Facebook Page...", true);
+          payload.fileName = selectedGalleryFile.name;
+          payload.mimeType = selectedGalleryFile.type;
+          payload.base64Data = await fileToBase64(selectedGalleryFile);
+        } else {
+          showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
+        }
+
+        const res = await apiPost(
+          payload,
+          selectedGalleryFile ? "Mengunggah file galeri & menerbitkan ke Facebook..." : "Menerbitkan postingan ke Facebook..."
+        );
         if (!res.ok) throw new Error(res.error || "Gagal posting");
+
         showToast("postToast", "Berhasil terbit di Facebook Page & tercatat di Sheet POSTING!", true);
         document.getElementById("caption").value = "";
         document.getElementById("mediaUrl").value = "";
+        clearSelectedGalleryFile();
         await loadDashboard();
       } catch (err) {
         showToast("postToast", "Error: " + err.message, false);
@@ -891,25 +1095,40 @@
         showToast("postToast", "Pilih tanggal & jam jadwal terbit terlebih dahulu.", false);
         return;
       }
-      if (!caption && !mediaUrl) {
-        showToast("postToast", "Isi caption atau URL media terlebih dahulu.", false);
+      if (!caption && !mediaUrl && !selectedGalleryFile) {
+        showToast("postToast", "Isi caption, pilih file galeri, atau isi URL media terlebih dahulu.", false);
         return;
       }
+
       const btn = document.getElementById("btnSchedulePost");
       btn.disabled = true;
       try {
-        const res = await apiPost({
+        const payload = {
           action: "schedule_post",
           jadwal: jadwal,
           caption: caption,
           mediaUrl: mediaUrl,
           mediaType: document.getElementById("mediaType").value
-        }, "Menyimpan jadwal terbit...");
+        };
+
+        if (selectedGalleryFile) {
+          showToast("postToast", "Mengunggah file galeri ke jadwal terbit...", true);
+          payload.fileName = selectedGalleryFile.name;
+          payload.mimeType = selectedGalleryFile.type;
+          payload.base64Data = await fileToBase64(selectedGalleryFile);
+        }
+
+        const res = await apiPost(
+          payload,
+          selectedGalleryFile ? "Mengunggah media galeri & menyimpan jadwal..." : "Menyimpan jadwal terbit..."
+        );
         if (!res.ok) throw new Error(res.error || "Gagal menyimpan jadwal");
+
         showToast("postToast", res.message || "Jadwal terbit tersimpan di tab JADWAL!", true);
         document.getElementById("caption").value = "";
         document.getElementById("mediaUrl").value = "";
         document.getElementById("scheduleTime").value = "";
+        clearSelectedGalleryFile();
         await loadDashboard();
       } catch (err) {
         showToast("postToast", "Error: " + err.message, false);
@@ -1072,236 +1291,11 @@
       });
     }
 
-    async function runResetDashboard() {
-      try {
-        showToast("globalToast", "Membersihkan antrean rusak & meluruskan header...", true);
-        const res = await apiPost({ action: "reset_dashboard" });
-        if (!res.ok) throw new Error(res.error || "Gagal reset");
-        showToast("globalToast", res.message || "Reset selesai.", true);
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function changeRobotMode(mode) {
-      try {
-        const res = await apiPost({ action: "set_mode", mode: mode });
-        if (!res.ok) throw new Error(res.error || "Gagal ubah mode");
-        updateModeUI(res.mode);
-        showToast("globalToast", "Mode robot diubah ke: " + res.mode, true);
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function runAutomationNow() {
-      try {
-        showToast("globalToast", "Menjalankan otomatisasi...", true);
-        const res = await apiPost({ action: "run_automation" });
-        if (!res.ok) throw new Error(res.error || "Gagal menjalankan otomatisasi");
-        const auto = res.automation || {};
-        showToast("globalToast", `Otomatisasi selesai (Mode ${auto.mode}): ${auto.dibuat || 0} draf dibuat, ${auto.terkirim || 0} terkirim.`, true);
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function loadDashboard() {
-      const badge = document.getElementById("connBadge");
-      try {
-        const res = await apiPost({ action: "get_dashboard" });
-        if (!res.ok) throw new Error(res.error || "Gagal memuat dashboard");
-
-        badge.textContent = "Terhubung (" + (res.version || "OK") + ")";
-        badge.className = "badge online";
-
-        updateModeUI(res.mode || "SEMI");
-        document.getElementById("statPosts").textContent = res.totalPosts || 0;
-        document.getElementById("statKomen").textContent = res.unrepliedComments || 0;
-        document.getElementById("statInbox").textContent = res.unrepliedInbox || 0;
-        document.getElementById("statAntrean").textContent = res.antreanMenunggu || 0;
-        document.getElementById("tabKomenCount").textContent = res.unrepliedComments || 0;
-        document.getElementById("tabInboxCount").textContent = res.unrepliedInbox || 0;
-        document.getElementById("tabAntreanCount").textContent = res.antreanMenunggu || 0;
-
-        renderComments(res.comments || []);
-        renderInbox(res.inbox || []);
-        renderQueue(res.antrean || []);
-        renderPosts(res.posts || []);
-
-        if (res.warning) {
-          showToast("globalToast", "Terhubung dengan catatan: " + res.warning, false);
-        } else {
-          showToast("globalToast", "Sinkronisasi data Sheet berhasil.", true);
-        }
-      } catch (err) {
-        badge.textContent = "Koneksi Gagal";
-        badge.className = "badge err";
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function publishPost() {
-      const btn = document.getElementById("btnSendPost");
-      btn.disabled = true;
-      showToast("postToast", "Mengirim postingan ke Facebook Page...", true);
-      try {
-        const res = await apiPost({
-          action: "post_fb",
-          caption: document.getElementById("caption").value.trim(),
-          mediaUrl: document.getElementById("mediaUrl").value.trim(),
-          mediaType: document.getElementById("mediaType").value
-        });
-        if (!res.ok) throw new Error(res.error || "Gagal posting");
-        showToast("postToast", "Berhasil terbit di Facebook Page & tercatat di Sheet POSTING!", true);
-        document.getElementById("caption").value = "";
-        document.getElementById("mediaUrl").value = "";
-        await loadDashboard();
-      } catch (err) {
-        showToast("postToast", "Error: " + err.message, false);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function scheduleNewPost() {
-      const jadwal = document.getElementById("scheduleTime").value;
-      const caption = document.getElementById("caption").value.trim();
-      const mediaUrl = document.getElementById("mediaUrl").value.trim();
-      if (!jadwal) {
-        showToast("postToast", "Pilih tanggal & jam jadwal terbit terlebih dahulu.", false);
-        return;
-      }
-      if (!caption && !mediaUrl) {
-        showToast("postToast", "Isi caption atau URL media terlebih dahulu.", false);
-        return;
-      }
-      const btn = document.getElementById("btnSchedulePost");
-      btn.disabled = true;
-      try {
-        const res = await apiPost({
-          action: "schedule_post",
-          jadwal: jadwal,
-          caption: caption,
-          mediaUrl: mediaUrl,
-          mediaType: document.getElementById("mediaType").value
-        });
-        if (!res.ok) throw new Error(res.error || "Gagal menyimpan jadwal");
-        showToast("postToast", res.message || "Jadwal terbit tersimpan di tab JADWAL!", true);
-        document.getElementById("caption").value = "";
-        document.getElementById("mediaUrl").value = "";
-        document.getElementById("scheduleTime").value = "";
-      } catch (err) {
-        showToast("postToast", "Error: " + err.message, false);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function syncComments() {
-      const btn = document.getElementById("btnSyncKomen");
-      btn.disabled = true;
-      btn.textContent = "Menarik...";
-      try {
-        const res = await apiPost({ action: "get_comments" });
-        if (!res.ok) throw new Error(res.error || "Gagal tarik komentar");
-        renderComments(res.items || []);
-        showToast("globalToast", "Sync Komen selesai.", true);
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Tarik Komen Terbaru";
-      }
-    }
-
-    async function sendCommentReply(commentId, inputId) {
-      const input = document.getElementById(inputId);
-      const replyText = input.value.trim();
-      if (!replyText) return;
-      input.disabled = true;
-      try {
-        const res = await apiPost({
-          action: "reply_comment",
-          commentId: commentId,
-          text: replyText
-        });
-        if (!res.ok) throw new Error(res.error || "Gagal membalas komentar");
-        showToast("globalToast", "Balasan komentar terkirim ke Facebook!", true);
-        await loadDashboard();
-      } catch (err) {
-        input.disabled = false;
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function syncInbox() {
-      const btn = document.getElementById("btnSyncInbox");
-      btn.disabled = true;
-      btn.textContent = "Menarik...";
-      try {
-        const res = await apiPost({ action: "get_inbox" });
-        if (!res.ok) throw new Error(res.error || "Gagal tarik inbox");
-        renderInbox(res.items || []);
-        showToast("globalToast", "Sync Inbox selesai.", true);
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Tarik DM Terbaru";
-      }
-    }
-
-    async function sendDmReply(psid, inputId) {
-      const input = document.getElementById(inputId);
-      const replyText = input.value.trim();
-      if (!replyText) return;
-      input.disabled = true;
-      try {
-        const res = await apiPost({
-          action: "send_dm",
-          psid: psid,
-          text: replyText
-        });
-        if (!res.ok) throw new Error(res.error || "Gagal membalas DM");
-        showToast("globalToast", "Balasan DM Messenger terkirim!", true);
-        await loadDashboard();
-      } catch (err) {
-        input.disabled = false;
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function approveQueue(row) {
-      try {
-        const res = await apiPost({ action: "approve_queue", row: row });
-        if (!res.ok) throw new Error(res.error || "Gagal menyetujui antrean");
-        showToast("globalToast", "Balasan dari antrean berhasil dikirim!", true);
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      }
-    }
-
-    async function rejectQueue(row) {
-      try {
-        const res = await apiPost({ action: "reject_queue", row: row });
-        if (!res.ok) throw new Error(res.error || "Gagal menolak antrean");
-        await loadDashboard();
-      } catch (err) {
-        showToast("globalToast", err.message, false);
-      }
-    }
-
     async function loadAnalytics() {
       const box = document.getElementById("analisaBox");
       box.textContent = "Menghitung analisa...";
       try {
-        const res = await apiPost({ action: "get_analytics" });
+        const res = await apiPost({ action: "get_analytics" }, "Menghitung analisa topik...");
         if (!res.ok) throw new Error(res.error || "Gagal memuat analisa");
         const t = res.topik || {};
         box.innerHTML = `
@@ -1316,7 +1310,7 @@
 
     async function loadTemplates() {
       try {
-        const res = await apiPost({ action: "get_templates" });
+        const res = await apiPost({ action: "get_templates" }, "Memuat template balasan...");
         if (!res.ok) throw new Error(res.error || "Gagal memuat template");
         const t = res.templates || {};
         document.getElementById("kw-daftar").value = t.KEYWORD_DAFTAR || "";
@@ -1371,7 +1365,7 @@
             KOMEN_REPLY_HASIL: document.getElementById("ktpl-hasil").value.trim(),
             KOMEN_REPLY_DEFAULT: document.getElementById("ktpl-default").value.trim()
           }
-        });
+        }, "Menyimpan template balasan...");
         if (!res.ok) throw new Error(res.error || "Gagal menyimpan");
         showToast("tplToast", res.message || "Berhasil disimpan!", true);
       } catch (err) {
@@ -1402,7 +1396,7 @@
       if (!val) return "-";
       const d = new Date(val);
       if (isNaN(d.getTime())) return String(val);
-      return d.toLocaleString("id-ID", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      return d.toLocaleString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
     }
 
     function renderComments(items) {
@@ -1527,17 +1521,19 @@
       }
       box.innerHTML = items.slice().reverse().map(item => {
         const rowNum = Number(item._row);
-        const status = item.Status || "MENUNGGU";
+        const status = String(item.Status || "MENUNGGU").toUpperCase();
+        const badgeCls = status === "TERKIRIM" ? "online" : (status.indexOf("GAGAL") >= 0 ? "err" : "warn");
         return `
           <div class="feed-item">
             <div class="feed-head">
-              <span class="sender">Jadwal: ${escapeHtml(item["Jadwal Waktu"] || "-")}</span>
+              <span class="sender">Jadwal: ${escapeHtml(formatTs(item["Jadwal Waktu"]))}</span>
               <div class="row">
-                <span class="badge ${status === 'TERKIRIM' ? 'online' : 'warn'}">${escapeHtml(status)}</span>
+                <span class="badge ${badgeCls}">${escapeHtml(status)}</span>
                 <button type="button" class="danger" onclick="askDeleteRow('JADWAL', ${rowNum}, 'jadwal')">Hapus</button>
               </div>
             </div>
             <div class="msg-bubble">${escapeHtml(item.Caption || "[Media]")}</div>
+            ${item["Post ID / Catatan"] ? `<div class="sub">Catatan: ${escapeHtml(item["Post ID / Catatan"])}</div>` : ""}
           </div>
         `;
       }).join("");
